@@ -1,0 +1,90 @@
+#cards{width:min(100%,850px)}
+#cards .es,#languages .es{background:#ffe0da;color:#98392b}
+@media(max-width:600px){#cards{display:grid;grid-template-columns:1fr 1fr;max-width:375px}}
+#spanish{width:min(100%,780px);word-break:keep-all;letter-spacing:-.025em}
+.spanish #source{display:none}
+.spanish:not(.loading) #bunny{width:196px;margin:0 auto}
+.spanish #spanish #bunny{width:175px}
+.spanish.incorrect #spanish .result{color:var(--error)}
+@scope (#spanish) {
+h2{font-size:clamp(26px,3.3vw,38px);line-height:1.3;letter-spacing:-.055em;margin:15px 0 8px}
+p,small{color:var(--gray);margin:0}
+small{font-size:15px}
+.row,.choices,.actions,.between{display:flex;justify-content:center;align-items:center;gap:14px}
+.between{justify-content:space-between}
+.row{margin:32px auto 24px}
+.box,.choices button,input{border-radius:22px;border:1.5px solid var(--line);background:var(--surface);box-shadow:0 5px 0 light-dark(#e5e1ea,#33353e)}
+.box{flex:1;padding:26px 10px;flex-direction:column;gap:5px;position:relative}
+.box b{font-size:20px;margin-top:10px}
+.box span{font-size:33px;border-radius:18px;width:72px;height:72px;display:grid;place-items:center;background:#efeaff;color:var(--p)}
+.box:nth-child(2) span{background:#fff0d9;color:#9c550e}
+.box:nth-child(3) span{background:#e4f6ee;color:#197454}
+.box[aria-pressed=true],.choices button:hover:enabled,.box:hover{border-color:var(--p);background:light-dark(#f6f3ff,#3c3551);box-shadow:0 4px 0 light-dark(#d7ccfa,#42454d)}
+.box[aria-pressed=true]:after{content:'✓';position:absolute;right:14px;top:14px;background:var(--primary);color:white;width:23px;height:23px;border-radius:50%;font-weight:800}
+.primary,.light{border-radius:16px;font-weight:700;padding:0 24px;height:52px;min-width:145px}
+.primary{background:var(--primary);color:white;box-shadow:0 4px 0 #432e98}
+.primary:hover{background:var(--primary-hover)}
+.light,.audio{background:var(--primary-soft);color:var(--p)}
+
+.audio{width:44px;height:44px;border-radius:50%}
+.tag{color:var(--p);font-size:15px;font-weight:700;margin:14px auto}
+.choices button.good{color:var(--success);background:var(--success-bg);border-color:var(--success-border)}
+.choices button.bad{color:var(--error);background:var(--error-bg);border-color:var(--error-border)}
+.result{min-height:70px;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:15px;color:var(--success);font-weight:700}
+.result .primary{height:43px;min-width:104px}
+
+.box:first-child span{font-size:19px;letter-spacing:-.6px;color:#6044c8;white-space:nowrap}
+@media(max-width:680px){.box:first-child span{font-size:15px}}
+.box span{font:bold italic 29px Georgia;letter-spacing:-1px}
+.hero{font:600 clamp(48px,7.5vw,92px)/1.24 Georgia;letter-spacing:-.045em;margin:18px auto}
+.deck{max-width:520px;margin:16px auto 0;padding:20px 26px 30px;border-radius:30px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px light-dark(#e5e1ea,#33353e)}
+.deck #bunny{width:175px}
+.deck .hero{font-size:clamp(39px,6vw,74px);margin:4px 0}
+.translation{font-size:23px;font-weight:650;margin:12px 0 24px}
+.tip{border-top:1px solid var(--line);padding-top:18px}
+.dots{display:flex;gap:7px;justify-content:center;margin:22px 0}
+.dots button{width:10px;height:10px;border-radius:8px;background:var(--line)}
+.dots button.on{width:28px;background:var(--p)}
+.choices button{width:auto;flex:1;font-size:19px;height:62px;border-radius:17px}
+.choices{max-width:650px;margin:24px auto 0}
+.choices button{overflow-wrap:anywhere}
+.context{margin-top:18px;font-size:clamp(17px,2vw,22px);text-wrap:balance}
+#es-dialogue{font-size:clamp(27px,4.6vw,54px)}
+input.blank{text-align:center}
+input.blank{background:var(--primary-soft);font:inherit;letter-spacing:inherit;color:var(--p);width:3.2em;height:1.15em;border:0;border-radius:.25em;box-shadow:none;border-bottom:5px solid var(--p);padding:0}
+.keys{display:flex;justify-content:center;gap:6px;margin:22px auto}
+.keys button{border-radius:11px;background:var(--surface);border:1px solid var(--line);width:42px;height:42px;font:22px Georgia}
+.keys button:hover{color:var(--p);border-color:var(--p)}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.units button{text-align:left;justify-content:start;border-radius:16px;gap:12px;border:1px solid var(--line);padding:14px 12px;background:var(--surface)}
+.units button:hover{border-color:var(--p)}
+.units span{background:var(--primary-soft);color:var(--p);font-size:14px;font-weight:700;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+.units .done span{color:white;background:#6044c8}
+.units .now{outline:2px solid var(--p);outline-offset:-2px}
+.units small{display:block;font-size:13px;margin-top:3px}
+.units .due span{background:#ffe4b5;color:#714310}
+.result{flex-wrap:wrap}
+.sound{display:flex;gap:10px;align-items:center;justify-content:center}
+strong{color:var(--p)}
+.hero{font-size:clamp(36px,5vw,68px);overflow-wrap:anywhere;text-wrap:balance}
+.choices button{min-height:62px;height:auto;padding:10px;min-width:0}
+.listen{display:flex;width:216px;height:95px;border-radius:50px;margin:24px auto;gap:15px}
+.plain{color:var(--gray);text-decoration:underline}
+progress{width:100%;height:10px;appearance:none;margin:12px 0 22px}
+progress::-webkit-progress-bar{border-radius:15px;background:var(--line)}
+progress::-webkit-progress-value{border-radius:15px;background:var(--p)}
+:scope.grid h2{margin-bottom:28px}
+.result{flex-wrap:wrap}
+.blank{max-width:85vw}
+@media(max-width:680px){
+.row{flex-direction:column;margin:20px 0;gap:11px}
+.box{width:100%;display:grid;grid-template-columns:60px auto;text-align:left;justify-content:start;gap:0 14px;padding:12px 16px;border-radius:16px}
+.box span{grid-row:1/3;width:56px;height:56px;font-size:26px}
+.box b{margin:0;font-size:17px}
+.actions{gap:9px;flex-wrap:wrap}.primary,.light{min-width:0;padding:0 16px}
+.choices{flex-direction:column;gap:11px}.choices button{width:100%;min-height:48px;font-size:17px}
+.units{grid-template-columns:1fr 1fr;gap:7px}.units button{font-size:14px;padding:10px 6px;gap:7px}
+.units span{width:25px;height:25px;font-size:12px}.keys{gap:3px}.keys button{width:9vw;min-width:0}
+.deck{padding:18px 14px}
+}
+}

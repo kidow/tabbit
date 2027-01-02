@@ -46,7 +46,8 @@ const enable = el('#enable')
 const studyingKorean = i18n.study === 'ko'
 const studyingJapanese = i18n.study === 'ja'
 const asianCourse = studyingJapanese ? japaneseCourse : studyingKorean ? koreanCourse : null
-const config = studyingJapanese ? { expectedOutputs: [{ type: 'text', languages: ['ja'] }] }
+const config = i18n.study === 'es' ? { expectedOutputs: [{ type: 'text', languages: ['es'] }] }
+  : studyingJapanese ? { expectedOutputs: [{ type: 'text', languages: ['ja'] }] }
   : studyingKorean ? { expectedInputs: [{ type: 'text' }], expectedOutputs: [{ type: 'text' }] } : { expectedOutputs: [{ type: 'text', languages: ['en'] }] }
 const responseConstraint = {
   type: 'object', required: ['sentence'],
@@ -405,6 +406,7 @@ document.addEventListener('keydown', event => {
 })
 document.addEventListener('DOMContentLoaded', async () => {
   await i18n.init()
-  if (studyingJapanese) await kana.init()
+  if (i18n.study === 'es') await spanish.init()
+  else if (studyingJapanese) await kana.init()
   else if (i18n.study) showQuestion()
 })
