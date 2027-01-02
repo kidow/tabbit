@@ -7,8 +7,11 @@
   <link rel="stylesheet" href="style.css">
   <script src="playback.js" defer></script>
   <script src="tips.js" defer></script>
+  <script src="learning.js" defer></script>
+  <script src="curriculum.js" defer></script>
   <script src="quiz.js" defer></script>
   <script src="ui.js" defer></script>
+  <script src="progress.js" defer></script>
 </head>
 <body class="typing">
   <main>
@@ -56,5 +59,18 @@
     </section>
   </main>
   <footer id="tips"><button id="skip">건너뛰기 →</button></footer>
+  <dialog id="progress" aria-labelledby="progress-title">
+    <button class="circle" aria-label="닫기">✕</button>
+    <h2 id="progress-title">학습 기록</h2>
+    <div id="summary" role="status"></div>
+    <div id="levels"></div>
+    <small>첫 답 기준 · 레벨은 연습용 추정치예요.</small>
+    <h3>최근 풀이</h3>
+    <div id="attempts"></div>
+    <div class="history-actions">
+      <button id="more">더 보기</button>
+      <button id="reset">기록 초기화</button>
+    </div>
+  </dialog>
 </body>
 </html>

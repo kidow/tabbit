@@ -34,7 +34,11 @@ function savedQuestion() {
   const pool = questions.map((_, i) => i).filter(i => i !== last && i !== index)
   index = last === -1 && index === -1 ? 0 : pool[Math.floor(Math.random() * pool.length)]
   localStorage.setItem('tabbit.last', String(index))
-  return questions[index]
+  const [skill, level] = [
+    ['어휘', 1], ['전치사', 2], ['어휘', 2], ['어휘', 1], ['시제', 2],
+    ['어휘', 1], ['전치사', 1], ['시제', 1], ['어휘', 1]
+  ][index]
+  return [...questions[index].slice(0, 6), questions[index][6], { skill, level, mode: '기본' }]
 }
 
 const statusLine = el('#status')
@@ -57,52 +61,42 @@ async function timed(milliseconds, message, run) {
   }
 }
 
-// Each frame fixes the required verb form. Nano supplies the context.
-const verbs = [
-  ['play', 'plays', 'playing', 'played'], ['make', 'makes', 'making', 'made'],
-  ['write', 'writes', 'writing', 'written'], ['buy', 'buys', 'buying', 'bought'],
-  ['cook', 'cooks', 'cooking', 'cooked'], ['visit', 'visits', 'visiting', 'visited'],
-  ['watch', 'watches', 'watching', 'watched'], ['take', 'takes', 'taking', 'taken'],
-  ['carry', 'carries', 'carrying', 'carried'], ['bring', 'brings', 'bringing', 'brought'],
-  ['choose', 'chooses', 'choosing', 'chosen'], ['eat', 'eats', 'eating', 'eaten']
-]
-const frames = [
-  ['She', [1, 0, 2], '현재시제에서 주어가 She이므로 동사의 3인칭 단수형을 써요.'],
-  ['They often', [0, 1, 2], '현재시제에서 주어가 They이므로 동사원형을 써요.'],
-  ['We should', [0, 1, 2], '조동사 should 뒤에는 동사원형을 써요.'],
-  ['He wants to', [0, 1, 2], 'want to 뒤에는 동사원형을 써요.'],
-  ['I am', [2, 0, 1], '현재진행형은 am 뒤에 동사의 -ing형을 써요.'],
-  ['They have already', [3, 1, 2], '현재완료는 have 뒤에 과거분사를 써요.']
-]
-const pick = items => items[Math.floor(Math.random() * items.length)]
+let pendingSave = Promise.resolve()
 
 async function generate(model, signal) {
+  await pendingSave
+  const data = await learning.read().catch(() => learning.empty())
+  const plan = learning.plan(data)
   const previous = localStorage.getItem('tabbit.previous')
+  const recent = data.history.slice(0, 15)
+  const [min, max, context] = [
+    [6, 9, 'very simple everyday words'], [7, 12, 'everyday activities'],
+    [9, 14, 'a specific personal experience'], [11, 17, 'a clear cause or consequence'],
+    [13, 18, 'a nuanced professional situation'], [15, 21, 'a precise, idiomatic academic or professional context']
+  ][plan.level]
+  const avoid = recent.map(q => q.answer)
   let failure
   for (let attempt = 0; attempt < 2; attempt++) {
-    const [prefix, forms, reason] = pick(frames)
-    const verbsForQuestion = pick(verbs)
-    const [answer, a, b] = forms.map(i => verbsForQuestion[i])
-    const start = prefix + ' ' + answer
-    const raw = await model.prompt(`Write one natural beginner English sentence starting exactly with "${start} ". Add a concrete object and a vivid everyday detail. Use 7 to 12 words. Return the complete sentence in JSON. No blanks or explanations.`,
+    const { start, blank, answer, reason, clue, base, frame } = curriculum.frame(plan, avoid)
+    avoid.unshift(answer)
+    const length = attempt ? 'about ' + min : min + ' to ' + max
+    const raw = await model.prompt(`Write one natural CEFR ${learning.levels[plan.level]} English sentence starting exactly with "${start} ". Use ${context}. Use ${length} words. Return the complete sentence in JSON. No blanks or explanations.`,
       { signal, responseConstraint })
     failure = '생성된 문장의 형식이 올바르지 않아요.'
     let data
     try { data = JSON.parse(raw) } catch { continue }
     if (typeof data?.sentence !== 'string') continue
     const full = data.sentence.trim().replace(/\s+/g, ' ')
-    if (!full.startsWith(start + ' ') || full.length > 140 || !/^[A-Za-z][A-Za-z ’',-]+[.!]$/.test(full)) continue
+    if (!full.startsWith(start + ' ') || full.length > 185 || !/^[A-Za-z][A-Za-z ’',;:–—-]+[.!?]$/.test(full)) continue
     const tail = full.slice(start.length)
-    if (tail.trim().split(' ').length < 2) continue
-    const sentence = prefix + ' ___' + tail
-    if (sentence === previous) {
-      failure = '직전과 같은 문장이 생성됐어요.'
+    if (tail.trim().split(' ').length < 2 || full.split(' ').length > max + 4) continue
+    const sentence = blank + tail
+    if (sentence === previous || recent.some(q => q.sentence === sentence)) {
+      failure = '최근에 푼 문장이 다시 생성됐어요.'
       continue
     }
-    const options = [a, b]
-    options.splice(Math.floor(Math.random() * 3), 0, answer)
     const meaning = await translateQuiz(full)
-    return ['Gemini Nano · 문법', sentence, options, answer, meaning, reason]
+    return [plan.skill, sentence, null, answer, meaning, reason, null, { ...plan, frame, clue, base }]
   }
   throw new QuizError(failure)
 }
@@ -206,7 +200,8 @@ async function requestQuestion(download) {
 
 function renderQuestion(question) {
   el('h1').hidden = false
-  const [type, sentence, options, answer, meaning, reason, source] = question
+  const [type, sentence, , answer, meaning, reason, source, meta] = question
+  let firstInput = ''
   const [start, end] = sentence.split('___')
   el('#meaning').textContent = meaning === '빈칸에 들어갈 단어를 고르세요.' ? '' : meaning
   el('#type').hidden = !source
@@ -220,15 +215,12 @@ function renderQuestion(question) {
   }
   el('#start').textContent = start
   el('#end').textContent = end
-  const verb = verbs.find(row => options.every(value => row.includes(value)))
   const clue = el('#clue')
-  clue.replaceChildren()
-  if (verb) {
+  clue.textContent = meta.clue || type + ' · ' + (answer.includes(' ') ? '두 단어' : '한 단어')
+  if (meta.base) {
     const base = document.createElement('b')
-    base.textContent = verb[0]
-    clue.append(base, '의 알맞은 형태를 써 보세요.')
-  } else {
-    clue.textContent = type + ' · ' + (answer.includes(' ') ? '두 단어' : '한 단어')
+    base.textContent = meta.base
+    clue.prepend(base, ' · ')
   }
   const hint = el('#hint')
   const notice = el('#notice')
@@ -250,6 +242,12 @@ function renderQuestion(question) {
     notice.replaceChildren()
   }
   function finish(correct) {
+    if (solve.hidden) return
+    pendingSave = learning.save({
+      skill: meta.skill, level: meta.level, mode: meta.mode, frame: meta.frame,
+      sentence, answer, reason, input: firstInput, correct: firstInput.toLowerCase() === answer.toLowerCase(),
+      solved: correct, time: Date.now()
+    }).catch(() => { statusLine.textContent = '풀이 기록을 저장하지 못했어요.' })
     solve.hidden = skip.hidden = true
     feedback.hidden = false
     document.body.classList.remove('incorrect')
@@ -265,7 +263,9 @@ function renderQuestion(question) {
   solve.onsubmit = event => {
     event.preventDefault()
     if (solve.hidden) return
-    const value = entry.value.trim().replace(/\s+/g, ' ').toLowerCase()
+    const input = entry.value.trim().replace(/\s+/g, ' ')
+    if (input && !firstInput) firstInput = input
+    const value = input.toLowerCase()
     if (value === answer.toLowerCase()) return finish(true)
     entry.focus()
     if (!value) {
@@ -289,7 +289,7 @@ function renderQuestion(question) {
 
 next.onclick = skip.onclick = () => showQuestion()
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Enter' || event.isComposing || el('#help')?.open) return
+  if (event.key !== 'Enter' || event.isComposing || el('dialog[open]')) return
   if (event.repeat) event.preventDefault()
   else if (!feedback.hidden && !event.target.closest('button, a')) next.click()
 })

@@ -1,0 +1,101 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const vm = require('node:vm')
+const test = require('node:test')
+const context = vm.createContext({})
+for (const name of ['learning', 'curriculum']) {
+  vm.runInContext(fs.readFileSync(__dirname + '/../extension/' + name + '.js', 'utf8'), context)
+}
+const { learning, curriculum } = vm.runInContext('({ learning, curriculum })', context)
+function record(data, plan, correct, day = 1) {
+  const frame = curriculum.frame(plan, [])
+  learning.update(data, { ...plan, ...frame, correct, time: new Date(2026, 0, day, 12).getTime() })
+}
+
+test('initial ten cover every skill twice at A2, with independent placement', () => {
+  const data = learning.empty()
+  for (let i = 0; i < 10; i++) {
+    const plan = learning.plan(data)
+    assert.equal(plan.level, 1)
+    record(data, plan, plan.skill !== '전치사')
+  }
+  for (const [name, area] of Object.entries(data.skills)) {
+    assert.equal(area.total, 2)
+    assert.equal(area.level, name === '전치사' ? 0 : 2)
+  }
+  assert.equal(learning.plan(data, 0.4).mode, '현재')
+  assert.equal(learning.plan(data, 0.6).skill, '전치사')
+  const challenge = learning.plan(data, 0.81)
+  assert.equal(challenge.level, data.skills[challenge.skill].level + 1)
+  const review = learning.plan(data, 0.95)
+  assert.equal(review.mode, '복습')
+  assert.equal(review.skill, '전치사')
+  assert.equal(curriculum.frame(review, []).frame, review.frame)
+  record(data, review, true)
+  assert.notEqual(learning.plan(data, 0.95).frame, review.frame)
+})
+
+test('75% holds level, 87.5% advances and weaker performance lowers the level', () => {
+  const data = learning.empty()
+  data.total = 30
+  const area = data.skills.시제
+  for (const [score, expected] of [[6, 1], [7, 2], [5, 1], [0, 0], [0, 0]]) {
+    for (let i = 0; i < 8; i++) record(data, { skill: '시제', level: area.level }, i < score)
+    assert.equal(area.level, expected)
+  }
+})
+
+test('history is bounded independently of totals, local day streak resets after a gap', () => {
+  const data = learning.empty()
+  for (let i = 0; i < 1001; i++) record(data, learning.plan(data), true)
+  assert.equal(data.history.length, 1000)
+  assert.equal(data.correct, 1001)
+  assert.equal(data.streak, 1)
+  record(data, learning.plan(data), false, 2)
+  assert.equal(data.streak, 2)
+  record(data, learning.plan(data), false, 4)
+  assert.equal(data.streak, 1)
+  assert.equal(data.total, 1003)
+})
+
+test('local extension storage survives a new tab and resets only this profile', async () => {
+  function profile() {
+    const items = {}
+    let writes = Promise.resolve()
+    const api = {
+      chrome: { storage: { local: {
+        get: async key => ({ [key]: structuredClone(items[key]) }),
+        set: async values => Object.assign(items, structuredClone(values)),
+        remove: async key => { delete items[key] }
+      } } },
+      localStorage: { removeItem() {} },
+      navigator: { locks: { request(name, task) {
+        writes = writes.then(task)
+        return writes
+      } } }
+    }
+    return () => vm.runInNewContext(fs.readFileSync(__dirname + '/../extension/learning.js', 'utf8') + '\nlearning', { ...api })
+  }
+  const openTab = profile()
+  const other = profile()()
+  const answer = { skill: '시제', level: 1, correct: true, time: Date.now(), input: 'writing' }
+  await Promise.all([openTab().save(answer), openTab().save(answer)])
+  assert.equal((await openTab().read()).total, 2)
+  assert.equal((await other.read()).total, 0)
+  await other.save(answer)
+  await openTab().reset()
+  assert.equal((await openTab().read()).total, 0)
+  assert.equal((await other.read()).total, 1)
+})
+
+test('every level and skill has a fillable single answer', () => {
+  for (const skill of learning.skills) for (let level = 0; level < 6; level++) {
+    const q = curriculum.frame({ skill, level }, [])
+    assert.equal(q.blank.replace('___', q.answer), q.start)
+    assert.match(q.answer, /^[a-z]{1,24}$/)
+    assert.ok(q.reason && q.clue)
+    const fresh = curriculum.frame({ skill, level }, [q.answer])
+    assert.notEqual(fresh.answer, q.answer)
+    assert.equal(curriculum.frame({ skill, level, frame: q.frame }, [q.answer]).frame, q.frame)
+  }
+})
