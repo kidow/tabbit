@@ -68,32 +68,46 @@ const i18n = (() => {
       <button data-study="de"><span class="tile de">Ä</span><span data-msg="deName"></span></button>
       <hr><h3 data-msg="uiLabel"></h3>
       <button lang="en">English</button><button lang="ko">한국어</button>
-      <hr><label class="appearance"><span data-msg="appearance"></span>
+      </div>`
+    const settings = document.createElement('div')
+    settings.className = 'settings'
+    settings.innerHTML = `<button type="button" data-label="settings" title="" aria-expanded="false" aria-controls="settings">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.3 2 .9 2.1-1.1 2.2 3.6-1.8 1.7v3.2l1.8 1.7-2.2 3.6-2.1-1.1-2 .9L14 21h-4l-.6-2.3-2-.9-2.1 1.1-2.2-3.6 1.8-1.7v-3.2L3.1 8.7l2.2-3.6 2.1 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+      </button><div id="settings" hidden>
+      <label class="appearance"><span data-msg="appearance"></span>
       <select id="theme"><option value="system" data-msg="systemTheme"></option>
       <option value="light" data-msg="lightTheme"></option>
-      <option value="dark" data-msg="darkTheme"></option></select></label></div>`
-    document.querySelector('.tools').append(picker)
+      <option value="dark" data-msg="darkTheme"></option></select></label>
+      <hr><div class="appearance"><span data-msg="version"></span><span id="version"></span></div>
+      <a href="mailto:wcgo2ling@gmail.com" data-msg="sendFeedback"></a></div>`
+    document.querySelector('.tools').append(picker, settings)
+    settings.querySelector('#version').textContent = globalThis.chrome?.runtime?.getManifest?.().version || '—'
     syncTheme()
-    picker.querySelector('#theme').onchange = event => {
+    settings.querySelector('#theme').onchange = event => {
       try { localStorage.setItem(themeKey, event.target.value) }
       catch { alert(t('storageError')) }
       syncTheme()
     }
-    const toggle = picker.firstElementChild
-    const menu = picker.lastElementChild
-    function expand(show) {
-      menu.hidden = !show
-      toggle.setAttribute('aria-expanded', String(show))
-    }
-    toggle.onclick = () => expand(menu.hidden)
-    document.addEventListener('click', e => { if (!picker.contains(e.target) && !e.target.closest('#interface')) expand(false) })
-    picker.onfocusout = e => { if (e.relatedTarget && !picker.contains(e.relatedTarget)) expand(false) }
-    picker.onkeydown = e => {
-      if (e.key === 'Escape') {
-        expand(false)
-        toggle.focus()
+    function bindMenu(container) {
+      const toggle = container.firstElementChild
+      const menu = container.lastElementChild
+      function expand(show) {
+        menu.hidden = !show
+        toggle.setAttribute('aria-expanded', String(show))
       }
+      toggle.onclick = () => expand(menu.hidden)
+      document.addEventListener('click', e => { if (!container.contains(e.target) && !(container === picker && e.target.closest('#interface'))) expand(false) })
+      container.onfocusout = e => { if (e.relatedTarget && !container.contains(e.relatedTarget)) expand(false) }
+      container.onkeydown = e => {
+        if (e.key === 'Escape') {
+          expand(false)
+          toggle.focus()
+        }
+      }
+      return {toggle, menu, expand}
     }
+    bindMenu(settings)
+    const {toggle, menu, expand} = bindMenu(picker)
     for (const button of document.querySelectorAll('[data-study]')) {
       button.onclick = async () => {
         expand(false)
