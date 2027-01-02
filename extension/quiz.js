@@ -236,6 +236,7 @@ function renderQuestion(question) {
   el('#start').textContent = start
   el('#end').textContent = end
   const clue = el('#clue')
+  clue.hidden = choice
   const hint = el('#hint')
   const notice = el('#notice')
   hint.hidden = guided && answer.length <= 2
