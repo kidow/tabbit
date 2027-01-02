@@ -5,7 +5,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 def package_extension(root, out):
     manifest = json.loads((root / "manifest.json").read_text())
     files = ["manifest.json", "index.html", "speak.html", "style.css", "colors.css",
-             "quiz.js", "speak.js", "playback.js", *manifest["icons"].values()]
+             "quiz.js", "speak.js", "playback.js", "ui.js", *manifest["icons"].values()]
     package = out / ("Tabbit-" + manifest["version"] + ".zip")
     if not package.exists():
         with ZipFile(package, "x", ZIP_DEFLATED) as archive:

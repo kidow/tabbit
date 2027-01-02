@@ -21,7 +21,9 @@ const questions = [
 ]
 
 const el = selector => document.querySelector(selector)
-const choices = el('#choices')
+const entry = el('#entry')
+const solve = el('#solve')
+const skip = el('#skip')
 const feedback = el('section')
 const next = el('#next')
 let index = -1
@@ -119,7 +121,7 @@ async function translateQuiz(sentence) {
   } finally {
     translator?.destroy()
   }
-  return '빈칸에 들어갈 단어를 고르세요.'
+  return ''
 }
 
 function notice(message, action) {
@@ -169,7 +171,8 @@ function takeQuestion() {
 async function showQuestion(download = false) {
   playback.clear()
   feedback.hidden = enable.hidden = el('h1').hidden = true
-  choices.replaceChildren()
+  solve.hidden = skip.disabled = true
+  document.body.classList.remove('correct', 'incorrect')
   el('#meaning').textContent = ''
   statusLine.textContent = download ? 'Gemini Nano 다운로드 중…' : 'Gemini Nano로 문제를 만드는 중…'
   const question = (!download && await takeQuestion()) || await requestQuestion(download)
@@ -230,7 +233,7 @@ function renderQuestion(question) {
   el('h1').hidden = false
   const [type, sentence, options, answer, meaning, reason, source] = question
   const [start, end] = sentence.split('___')
-  el('#meaning').textContent = meaning
+  el('#meaning').textContent = meaning === '빈칸에 들어갈 단어를 고르세요.' ? '' : meaning
   el('#type').textContent = 'Tabbit · ' + type
   if (source) {
     const link = document.createElement('a')
@@ -242,46 +245,78 @@ function renderQuestion(question) {
   }
   el('#start').textContent = start
   el('#end').textContent = end
-  el('#gap').textContent = ''
-  el('#gap').setAttribute('aria-label', 'blank')
-  feedback.hidden = true
-  choices.replaceChildren()
-  options.forEach((option, i) => {
-    const button = document.createElement('button')
-    button.textContent = option
-    button.setAttribute('aria-keyshortcuts', String(i + 1))
-    button.onclick = () => {
-      const correct = option === answer
-      for (const [j, item] of Array.from(choices.children).entries()) {
-        item.disabled = true
-        if (options[j] === answer) item.className = 'good'
-      }
-      if (!correct) button.className = 'bad'
-      el('#gap').removeAttribute('aria-label')
-      el('#gap').textContent = answer
-      el('strong').textContent = correct ? '정답이에요!' : '아쉬워요. 정답은 ‘' + answer + '’예요.'
-      el('#reason').textContent = reason
-      feedback.hidden = false
-      prefetchQuestion()
-      playback.read(start + answer + end)
-      next.focus({ preventScroll: true })
+  const verb = verbs.find(row => options.every(value => row.includes(value)))
+  const clue = el('#clue')
+  clue.replaceChildren()
+  if (verb) {
+    const base = document.createElement('b')
+    base.textContent = verb[0]
+    clue.append(base, '의 알맞은 형태를 써 보세요.')
+  } else {
+    clue.textContent = type + ' · ' + (answer.includes(' ') ? '두 단어' : '한 단어')
+  }
+  const hint = el('#hint')
+  const notice = el('#notice')
+  hint.disabled = skip.disabled = solve.hidden = entry.readOnly = false
+  entry.value = ''
+  entry.removeAttribute('aria-invalid')
+  entry.style.setProperty('--width', Math.max(3.35, answer.length * 0.58 + 0.5) + 'em')
+  notice.replaceChildren()
+  el('#check').firstChild.nodeValue = '정답 확인 '
+  hint.onclick = () => {
+    const masked = answer.split(' ').map(w => w[0] + '＿'.repeat(w.length - 1))
+    clue.textContent = '힌트 · ' + masked.join(' ') + ' (' + answer.replaceAll(' ', '').length + '글자)'
+    hint.disabled = true
+    entry.focus()
+  }
+  entry.oninput = () => {
+    entry.removeAttribute('aria-invalid')
+    document.body.classList.remove('incorrect')
+    notice.replaceChildren()
+  }
+  function finish(correct) {
+    solve.hidden = skip.hidden = true
+    feedback.hidden = false
+    document.body.classList.remove('incorrect')
+    document.body.classList.toggle('correct', correct)
+    entry.removeAttribute('aria-invalid')
+    entry.value = answer
+    entry.readOnly = true
+    el('strong').textContent = correct ? '정답이에요!' : '정답은 ‘' + answer + '’입니다.'
+    el('#reason').textContent = reason
+    prefetchQuestion()
+    playback.read(start + answer + end)
+    next.focus({ preventScroll: true })
+  }
+  solve.onsubmit = event => {
+    event.preventDefault()
+    if (solve.hidden) return
+    const value = entry.value.trim().replace(/\s+/g, ' ').toLowerCase()
+    if (value === answer.toLowerCase()) return finish(true)
+    entry.focus()
+    if (!value) {
+      notice.textContent = '먼저 답을 입력해 주세요.'
+      return
     }
-    choices.append(button)
-  })
+    document.body.classList.add('incorrect')
+    entry.setAttribute('aria-invalid', 'true')
+    entry.select()
+    const reveal = document.createElement('button')
+    reveal.id = 'reveal'
+    reveal.type = 'button'
+    reveal.textContent = '정답 보기'
+    reveal.onclick = () => finish(false)
+    notice.replaceChildren('아쉬워요. 다시 써 볼까요?', reveal)
+    el('#check').firstChild.nodeValue = '다시 확인 '
+  }
+  skip.hidden = false
+  entry.focus({ preventScroll: true })
 }
 
-next.onclick = async () => {
-  await showQuestion()
-  el('h1').focus()
-}
+next.onclick = skip.onclick = () => showQuestion()
 document.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  if (event.repeat && event.key === 'Enter') event.preventDefault()
-  if (event.repeat) return
-  if (feedback.hidden && /^[123]$/.test(event.key)) choices.children[event.key - 1]?.click()
-  if (!feedback.hidden && event.key === 'Enter' && !event.target.closest('.replay, a')) {
-    event.preventDefault()
-    next.click()
-  }
+  if (event.key !== 'Enter' || event.isComposing || el('#help')?.open) return
+  if (event.repeat) event.preventDefault()
+  else if (!feedback.hidden && !event.target.closest('button, a')) next.click()
 })
 showQuestion()

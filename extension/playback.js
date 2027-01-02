@@ -66,12 +66,13 @@ const playback = (() => {
   button.onclick = play
   window.addEventListener('pagehide', stop)
   return {
+    stop,
     clear,
     read(sentence) {
       if (!synth) return
       text = sentence
       target.append(button)
-      play()
+      if (localStorage.getItem('tabbit.muted') !== '1') play()
     }
   }
 })()

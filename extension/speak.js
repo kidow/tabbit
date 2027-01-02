@@ -103,6 +103,7 @@ function releaseMic() {
   stream?.getTracks().forEach(track => track.stop())
   stream = null
   record.classList.remove('recording')
+  record.querySelector('use').setAttribute('href', '#mic')
 }
 
 function reset(message) {
@@ -110,13 +111,13 @@ function reset(message) {
   model?.destroy()
   model = null
   skip.disabled = record.disabled = false
-  record.textContent = '다시 말하기'
+  record.querySelector('span').textContent = '다시 말하기'
   statusLine.textContent = message
 }
 
 async function analyze(blob) {
   record.disabled = true
-  record.textContent = '분석 중…'
+  record.querySelector('span').textContent = '분석 중…'
   statusLine.textContent = '말한 문장을 확인하고 있어요.'
   const context = new AudioContext({ sampleRate: 16000 })
   try {
@@ -189,8 +190,9 @@ record.onclick = async () => {
     drawInput()
     active.start()
     record.disabled = false
-    record.textContent = '녹음 끝내기'
+    record.querySelector('span').textContent = '녹음 끝내기'
     record.classList.add('recording')
+    record.querySelector('use').setAttribute('href', '#stop')
     statusLine.textContent = '듣고 있어요. 12초 후 자동으로 종료돼요.'
     timer = setTimeout(() => record.click(), 12000)
   } catch (error) {
@@ -200,7 +202,7 @@ record.onclick = async () => {
 }
 skip.onclick = () => {
   index = (index + 1) % prompts.length
-  record.textContent = '말하기'
+  record.querySelector('span').textContent = '말하기'
   check()
 }
 window.addEventListener('pagehide', () => {
@@ -209,3 +211,17 @@ window.addEventListener('pagehide', () => {
   model?.destroy()
 })
 window.addEventListener('pageshow', check)
+
+for (const wave of document.querySelectorAll('.wave')) {
+  for (const height of [6,12,8,20,14,29,18,8,36,47,24,12,26,40,19,32,15]) {
+    const bar = document.createElement('i')
+    bar.style.height = height + 'px'
+    wave.append(bar)
+  }
+}
+document.addEventListener('keydown', event => {
+  if (event.code !== 'Space' || event.altKey || event.ctrlKey || event.metaKey ||
+      $('#help').open || event.target.closest('button:not(#record), a')) return
+  event.preventDefault()
+  if (!event.repeat) record.click()
+})

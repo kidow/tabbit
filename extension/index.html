@@ -7,28 +7,43 @@
   <link rel="stylesheet" href="style.css">
   <script src="playback.js" defer></script>
   <script src="quiz.js" defer></script>
+  <script src="ui.js" defer></script>
 </head>
-<body>
+<body class="typing">
   <main>
-    <nav aria-label="연습 방식">
-      <a href="index.html" aria-current="page">객관식</a>
-      <a href="speak.html">말하기</a>
-    </nav>
     <div role="status" id="status"></div>
-    <button class="primary" id="enable" hidden>Gemini Nano 다운로드 및 시작</button>
-    <h1 lang="en" tabindex="-1"><span id="start"></span><u id="gap"></u><span id="end"></span></h1>
-    <p id="meaning"></p>
-    <div class="choices" id="choices" lang="en" role="group" aria-label="답 선택"></div>
-    <div aria-live="polite">
-      <section id="feedback" hidden>
-        <strong></strong>
-        <p id="reason"></p>
-        <footer>
-          <small id="type"></small>
-          <button class="primary" id="next">다음 문제 →</button>
-        </footer>
-      </section>
+    <button class="primary" id="enable" hidden></button>
+    <h1 hidden lang="en">
+    <span id="start">
+    </span><span id="gap">
+    <input id="entry" form="solve" lang="en" aria-label="빈칸에 들어갈 영어 단어" aria-describedby="meaning clue" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" enterkeyhint="done">
+    <svg viewBox="0 0 150 14" preserveAspectRatio="none">
+    <path d="M4 10 Q50 1 146 7" fill="none" stroke="#7557d9" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    </span><span id="end">
+    </span>
+    </h1>
+    <p id="meaning">
+    </p>
+    <form hidden id="solve">
+    <div id="clue">
     </div>
+    <div id="actions">
+    <button type="button" id="hint">
+    <svg class="i" viewBox="0 0 24 24">
+    <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/>
+    </svg>힌트</button>
+    <button class="primary" id="check">정답 확인 <kbd>↵</kbd>
+    </button>
+    </div>
+    <div id="notice" role="status">
+    </div>
+    </form>
+    <section id="result" hidden aria-live="polite">
+      <div><strong></strong><div id="reason"></div><small id="type"></small></div>
+      <button class="primary" id="next">다음 문제 →</button>
+    </section>
   </main>
+  <footer id="tips"><button id="skip">건너뛰기 →</button></footer>
 </body>
 </html>
