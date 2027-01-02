@@ -14,7 +14,11 @@
   function display(data) {
     const rate = data.total ? Math.round(data.correct / data.total * 100) : 0
     const streak = learning.day(Date.now()) - data.day > 1 ? 0 : data.streak
-    summary.textContent = data.total ? t('stats', { ...data, rate, streak }) : t('empty')
+    summary.textContent = data.total ? t('languageStats', { ...data, rate }) : t('empty')
+    const shared = document.createElement('small')
+    shared.style.display = 'block'
+    shared.textContent = t('sharedStreak', { days: streak })
+    summary.append(shared)
     el('#levels').replaceChildren()
     for (const skill of learning.skills) {
       const area = data.skills[skill]
@@ -36,7 +40,7 @@
         const result = t(q.correct ? 'right' : q.solved ? 'retried' : 'revealed')
         title.textContent = q.sentence
         answer.textContent = t('attempt', { ...q, result })
-        info.textContent = [t(q.skill), learning.levels[q.level], t(q.mode), t(q.format || 'direct'), new Date(q.time).toLocaleString(i18n.lang)].join(' · ')
+        info.textContent = [t(q.skill), learning.levels[q.level], t(q.mode), t(q.format === 'guided' && i18n.study === 'ko' ? 'initials' : q.format || 'direct'), new Date(q.time).toLocaleString(i18n.lang)].join(' · ')
         row.append(title, answer, t(q.reason), info)
         list.append(row)
         count++
@@ -60,7 +64,7 @@
     dialog.scrollTop = 0
   }
   reset.onclick = async () => {
-    if (!confirm(t('confirm'))) return
+    if (!confirm(t(i18n.study === 'ko' ? 'koReset' : 'enReset'))) return
     try {
       await learning.reset()
       display(learning.empty())

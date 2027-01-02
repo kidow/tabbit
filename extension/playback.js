@@ -2,9 +2,9 @@ const playback = (() => {
   const synth = window.speechSynthesis
   const button = document.createElement('button')
   button.className = 'replay'
-  button.title = t('replay')
+  button.title = t(i18n.study === 'ko' ? 'koReplay' : 'replay')
   document.addEventListener('localechange', () => {
-    button.title = t('replay')
+    button.title = t(i18n.study === 'ko' ? 'koReplay' : 'replay')
     button.setAttribute('aria-label', button.title)
   })
   button.setAttribute('aria-label', button.title)
@@ -31,12 +31,12 @@ const playback = (() => {
 
   function play() {
     stop()
-    const voices = synth.getVoices().filter(v => v.localService && /^en(-|$)/i.test(v.lang))
+    const voices = synth.getVoices().filter(v => v.localService && v.lang.toLowerCase().split('-')[0] === i18n.study)
     if (!voices.length) {
       synth.addEventListener('voiceschanged', play, { once: true })
       waiting = setTimeout(() => {
         synth.removeEventListener('voiceschanged', play)
-        say(notice, 'voiceError')
+        say(notice, i18n.study === 'ko' ? 'koVoice' : 'voiceError')
       }, 1500)
       return
     }

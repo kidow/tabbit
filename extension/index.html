@@ -12,12 +12,21 @@
   <script src="tips.js" defer></script>
   <script src="learning.js" defer></script>
   <script src="curriculum.js" defer></script>
+  <script src="korean.js" defer></script>
   <script src="quiz.js" defer></script>
   <script src="ui.js" defer></script>
   <script src="progress.js" defer></script>
 </head>
 <body data-localizing class="typing">
   <main>
+    <div id="welcome">
+      <h2 data-msg="pickStudy"></h2>
+      <div id="cards">
+        <button data-study="en"><span class="tile">Aa</span><b data-msg="enName"></b><small>English</small></button>
+        <button data-study="ko"><span class="tile ko">가</span><b data-msg="koName"></b><small>한국어</small></button>
+      </div>
+      <button id="interface"><span data-msg="uiLabel"></span><b></b>⌄</button>
+    </div>
     <div role="status" id="status"></div>
     <div id="wait">
       <div class="skeleton" aria-hidden="true">
@@ -46,6 +55,7 @@
     <div id="clue">
     </div>
     <div id="choices" role="group" aria-describedby="clue" hidden></div>
+    <div id="tiles" hidden></div>
     <div id="actions">
     <button type="button" id="hint">
     <svg class="i" viewBox="0 0 24 24">

@@ -1,7 +1,14 @@
 const i18n = (() => {
   const key = 'tabbit.language'
   const storage = globalThis.chrome?.storage
+  const studyKey = 'tabbit.study'
+  const stored = localStorage.getItem(studyKey)
+  let study = ['en', 'ko'].includes(stored) ? stored : null
   let lang = 'en'
+  function choose(value) {
+    localStorage.setItem(studyKey, value)
+    if (value !== study) location.replace('index.html')
+  }
   const bindings = new WeakMap()
 
   function t(id, values = {}) {
@@ -38,6 +45,10 @@ const i18n = (() => {
     picker.innerHTML = `<button type="button" data-label="language" title="" aria-expanded="false" aria-controls="languages">
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
       </button><div id="languages" hidden>
+      <h3 data-msg="studyLabel"></h3>
+      <button data-study="en"><span class="tile">Aa</span><span data-msg="enName"></span></button>
+      <button data-study="ko"><span class="tile ko">가</span><span data-msg="koName"></span></button>
+      <hr><h3 data-msg="uiLabel"></h3>
       <button lang="en">English</button><button lang="ko">한국어</button></div>`
     document.querySelector('.tools').append(picker)
     const toggle = picker.firstElementChild
@@ -47,7 +58,7 @@ const i18n = (() => {
       toggle.setAttribute('aria-expanded', String(show))
     }
     toggle.onclick = () => expand(menu.hidden)
-    document.addEventListener('click', e => { if (!picker.contains(e.target)) expand(false) })
+    document.addEventListener('click', e => { if (!picker.contains(e.target) && !e.target.closest('#interface')) expand(false) })
     picker.onfocusout = e => { if (e.relatedTarget && !picker.contains(e.relatedTarget)) expand(false) }
     picker.onkeydown = e => {
       if (e.key === 'Escape') {
@@ -55,7 +66,26 @@ const i18n = (() => {
         toggle.focus()
       }
     }
-    for (const button of menu.children) {
+    for (const button of document.querySelectorAll('[data-study]')) {
+      button.onclick = async () => {
+        expand(false)
+        if (typeof pendingSave !== 'undefined') await pendingSave
+        choose(button.dataset.study)
+      }
+    }
+    const control = document.querySelector('#interface')
+    if (control) {
+      control.onclick = () => {
+        expand(true)
+        menu.querySelector('button[lang]').focus()
+      }
+      document.addEventListener('localechange', () => {
+        control.querySelector('b').textContent = lang === 'ko' ? '한국어' : 'English'
+        document.querySelector('#cards [data-study=en] small').textContent = lang === 'en' ? '영어' : 'English'
+        document.querySelector('#cards [data-study=ko] small').textContent = lang === 'ko' ? 'Korean' : '한국어'
+      })
+    }
+    for (const button of menu.querySelectorAll('button[lang]')) {
       document.addEventListener('localechange', () => button.setAttribute('aria-pressed', String(lang === button.lang)))
       button.onclick = async () => {
         expand(false)
@@ -73,9 +103,29 @@ const i18n = (() => {
     else window.addEventListener('storage', e => { if (e.key === key) apply(e.newValue) })
     let saved
     try { saved = storage ? (await storage.local.get(key))[key] : localStorage.getItem(key) } catch {}
+    if (!study) {
+      const existing = stored !== 'pending' && (saved || localStorage.getItem('tabbit.previous')
+        || localStorage.getItem('tabbit.last') || localStorage.getItem('tabbit.muted')
+        || localStorage.getItem('tabbit.learning.v1') || (await storage?.local.get('tabbit.learning.v1').catch(() => null))?.['tabbit.learning.v1'])
+      if (existing || document.body.classList.contains('speak')) {
+        study = 'en'
+        localStorage.setItem(studyKey, study)
+      } else localStorage.setItem(studyKey, 'pending')
+    }
+    for (const b of menu.querySelectorAll('[data-study]')) b.setAttribute('aria-pressed', String(study === b.dataset.study))
+    document.body.classList.toggle('onboarding', !study)
+    document.body.classList.toggle('korean', study === 'ko')
+    if (study === 'ko') {
+      document.querySelector('#speak').hidden = true
+      const entry = document.querySelector('#entry')
+      if (entry) {
+        entry.dataset.label = 'koEntry'
+        entry.lang = document.querySelector('h1').lang = 'ko'
+      }
+    }
     apply(saved)
     document.body.removeAttribute('data-localizing')
   }
-  return { init, t, say, get lang() { return lang } }
+  return { init, t, say, get study() { return study }, get lang() { return lang } }
 })()
 const { t, say } = i18n

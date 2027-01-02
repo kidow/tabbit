@@ -31,6 +31,7 @@ const facts = [
   [4, 'tip21']
 ]
 
+const lessonTips = i18n.study === 'ko' ? Array.from({ length: 6 }, (_, i) => [null, 'koTip' + i]) : facts
 let remainingTips = []
 let lastTip
 let tipTimer
@@ -39,13 +40,13 @@ const tipText = document.createElement('span')
 document.getElementById('fact').append(tipText)
 
 function changeTip() {
-  if (!remainingTips.length) remainingTips = facts.filter(item => item !== lastTip)
+  if (!remainingTips.length) remainingTips = lessonTips.filter(item => item !== lastTip)
   const index = Math.floor(Math.random() * remainingTips.length)
   lastTip = remainingTips.splice(index, 1)[0]
   const [source, text] = lastTip
   // Only the bundled, reviewed text contains markup.
   tipText.innerHTML = t(text)
-  document.getElementById('source').href = bc + sources[source]
+  if (source !== null) document.getElementById('source').href = bc + sources[source]
 }
 
 document.addEventListener('localechange', () => {

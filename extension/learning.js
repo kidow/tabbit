@@ -1,13 +1,19 @@
 // All tabs of this extension share a profile. Serialize read-modify-write operations.
-const learning = (() => {
-  const key = 'tabbit.learning.v1'
-  const skills = ['tense', 'vocabulary', 'preposition', 'modal', 'relative']
-  const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+function createLearning(korean = false) {
+  const englishKey = 'tabbit.learning.v1'
+  const key = korean ? 'tabbit.learning.ko.v1' : englishKey
+  const streakKey = 'tabbit.streak'
+  const skills = korean ? ['hangul', 'vocabulary', 'particles', 'conjugation', 'order', 'links', 'honorifics', 'everyday'] : ['tense', 'vocabulary', 'preposition', 'modal', 'relative']
+  const levels = korean ? ['1', '2', '3', '4', '5', '6'] : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
   const storage = globalThis.chrome?.storage?.local
   const empty = () => ({
     total: 0, correct: 0, streak: 0, day: 0, history: [],
-    skills: Object.fromEntries(skills.map(name => [name, { level: 1, total: 0, correct: 0, sample: [] }]))
+    skills: Object.fromEntries(skills.map(name => [name, { level: korean ? 0 : 1, total: 0, correct: 0, sample: [] }]))
   })
+
+  async function readKey(name) {
+    return storage ? (await storage.get(name))[name] : JSON.parse(localStorage.getItem(name))
+  }
 
   // Format proficiency is separate from CEFR. Evaluate each ten-answer window once.
   const cutoffs = [[100, 100], [60, 90], [20, 50], [10, 20]]
@@ -34,8 +40,13 @@ const learning = (() => {
 
   async function read() {
     // Local file previews have no extension APIs.
-    const data = storage ? (await storage.get(key))[key] : JSON.parse(localStorage.getItem(key))
-    if (!data?.skills?.['시제']) return data || empty()
+    const data = await readKey(key) || empty()
+    const shared = await readKey(streakKey) || (korean && await readKey(englishKey))
+    if (shared) {
+      data.day = shared.day
+      data.streak = shared.streak
+    }
+    if (!data.skills['시제']) return data
     // Convert legacy Korean labels on read. The next locked save persists the IDs.
     const names = {"시제":"tense","어휘":"vocabulary","전치사":"preposition","조동사":"modal","관계사":"relative","현재":"current","진단":"placement","취약":"weak","도전":"challenge","복습":"review","기본":"basic"}
     const reasons = new Map(Object.entries(messagesKO).filter(([id]) =>
@@ -76,7 +87,7 @@ const learning = (() => {
     // Challenge and review items at other levels shouldn't skew placement.
     if (level !== area.level) return
     area.sample.push(correct)
-    const size = data.total <= 10 ? 2 : 8
+    const size = data.total <= skills.length * 2 ? 2 : 8
     if (area.sample.length < size) return
     const rate = area.sample.filter(Boolean).length / area.sample.length
     if (rate > 0.85 && area.level < 5) {
@@ -99,7 +110,7 @@ const learning = (() => {
     })
     let skill = balanced()
     let mode = 'current'
-    if (data.total < 10) mode = 'placement'
+    if (data.total < skills.length * 2) mode = 'placement'
     else if (roll >= 0.5 && roll < 0.8 && weak.length) {
       skill = choose(weak)
       mode = 'weak'
@@ -118,21 +129,34 @@ const learning = (() => {
   }
 
   function save(result) {
-    return navigator.locks.request(key, async () => {
+    return navigator.locks.request(englishKey, async () => {
       const data = await read()
       update(data, result)
-      if (storage) await storage.set({ [key]: data })
-      else localStorage.setItem(key, JSON.stringify(data))
+      const shared = { day: data.day, streak: data.streak }
+      if (storage) await storage.set({ [key]: data, [streakKey]: shared })
+      else {
+        localStorage.setItem(key, JSON.stringify(data))
+        localStorage.setItem(streakKey, JSON.stringify(shared))
+      }
     })
   }
 
   function reset() {
-    return navigator.locks.request(key, async () => {
-      if (storage) await storage.remove(key)
-      else localStorage.removeItem(key)
+    return navigator.locks.request(englishKey, async () => {
+      const { day, streak } = await read()
+      if (storage) {
+        await storage.set({ [streakKey]: { day, streak } })
+        await storage.remove(key)
+      } else {
+        localStorage.setItem(streakKey, JSON.stringify({ day, streak }))
+        localStorage.removeItem(key)
+      }
+      if (korean) return localStorage.removeItem('tabbit.previous.ko')
       localStorage.removeItem('tabbit.previous')
       localStorage.removeItem('tabbit.last')
     })
   }
   return { read, save, reset, empty, plan, questionFormat, update, day, skills, levels }
-})()
+}
+
+const learning = createLearning(typeof i18n !== 'undefined' && i18n.study === 'ko')

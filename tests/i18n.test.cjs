@@ -14,7 +14,8 @@ test('both catalogs cover the same keys and placeholders', () => {
   const fields = text => (text.match(/\{\w+\}/g) || []).sort()
   for (const [id, english] of Object.entries(messagesEN)) {
     assert.ok(english && messagesKO[id], id)
-    assert.doesNotMatch(english, /[가-힣]/)
+    // Korean study tips deliberately include examples in Hangul.
+    if (!id.startsWith('koTip')) assert.doesNotMatch(english, /[가-힣]/)
     assert.deepEqual(fields(english), fields(messagesKO[id]), id)
   }
   for (const skill of learning.skills) for (let level = 0; level < 6; level++) {
