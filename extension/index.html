@@ -6,12 +6,23 @@
   <title>New Tab</title>
   <link rel="stylesheet" href="style.css">
   <script src="playback.js" defer></script>
+  <script src="tips.js" defer></script>
   <script src="quiz.js" defer></script>
   <script src="ui.js" defer></script>
 </head>
 <body class="typing">
   <main>
     <div role="status" id="status"></div>
+    <div id="wait">
+      <div class="skeleton" aria-hidden="true">
+        <i></i><i><svg viewBox="0 0 150 12"><path d="M3 8Q54 1 147 6" fill="none" stroke="#795dd5" stroke-linecap="round" stroke-width="4"/></svg></i><i></i><i></i>
+      </div>
+      <div class="subline"></div>
+      <div id="fact"></div>
+      <a id="source" target="_blank" rel="noopener noreferrer">British Council · LearnEnglish
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>
+    </div>
     <button class="primary" id="enable" hidden></button>
     <h1 hidden lang="en">
     <span id="start">

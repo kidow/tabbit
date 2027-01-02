@@ -175,7 +175,15 @@ async function showQuestion(download = false) {
   document.body.classList.remove('correct', 'incorrect')
   el('#meaning').textContent = ''
   statusLine.textContent = download ? 'Gemini Nano 다운로드 중…' : 'Gemini Nano로 문제를 만드는 중…'
-  const question = (!download && await takeQuestion()) || await requestQuestion(download)
+  // Avoid flashing the skeleton when a prefetched question is ready.
+  const loadingTimer = download ? null : setTimeout(showLoadingTip, 120)
+  let question
+  try {
+    question = (!download && await takeQuestion()) || await requestQuestion(download, loadingTimer)
+  } finally {
+    clearTimeout(loadingTimer)
+    document.body.classList.remove('loading')
+  }
   if (question) {
     localStorage.setItem('tabbit.previous', question[1])
     statusLine.textContent = ''
@@ -183,7 +191,7 @@ async function showQuestion(download = false) {
   renderQuestion(question || savedQuestion())
 }
 
-async function requestQuestion(download) {
+async function requestQuestion(download, loadingTimer) {
   let model
   let phase = 'check'
   try {
@@ -199,11 +207,14 @@ async function requestQuestion(download) {
     } else {
       if (state === 'downloading' || download) {
         phase = 'download'
+        clearTimeout(loadingTimer)
+        document.body.classList.remove('loading')
         statusLine.textContent = 'Gemini Nano 다운로드 중…'
         model = await timed(300000, 'Gemini Nano 다운로드가 5분을 넘겼어요.',
           signal => LanguageModel.create({ ...config, signal }))
       }
       phase = 'session'
+      if (download || state === 'downloading') showLoadingTip()
       statusLine.textContent = 'Gemini Nano로 문제를 만드는 중…'
       return await timed(25000, '문제 생성 시간이 25초를 넘겼어요.', async signal => {
         model ??= await LanguageModel.create({ ...config, signal })
