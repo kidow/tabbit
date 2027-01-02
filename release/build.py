@@ -12,7 +12,8 @@ manifest = json.loads((root / "manifest.json").read_text())
 (root / "icons").mkdir(exist_ok=True)
 
 # Match the preview's 100-unit rabbit, supersampled for small toolbar icons.
-colors = dict(re.findall(r'--([a-z-]+):\s*(#[\da-fA-F]+);', (root / "colors.css").read_text()))
+# Static artwork uses the first (light) color of light-dark() tokens.
+colors = dict(re.findall(r'--([a-z-]+):\s*(?:light-dark\(\s*)?(#[\da-fA-F]+)\s*[,;]', (root / "colors.css").read_text()))
 purple, white = colors["primary"], colors["surface"]
 icon = Image.new("RGBA", (1000, 1000))
 pen = ImageDraw.Draw(icon)
