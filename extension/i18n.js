@@ -3,7 +3,7 @@ const i18n = (() => {
   const storage = globalThis.chrome?.storage
   const studyKey = 'tabbit.study'
   const stored = localStorage.getItem(studyKey)
-  let study = ['en', 'ko'].includes(stored) ? stored : null
+  let study = ['en', 'ko', 'ja'].includes(stored) ? stored : null
   let lang = 'en'
   function choose(value) {
     localStorage.setItem(studyKey, value)
@@ -48,6 +48,7 @@ const i18n = (() => {
       <h3 data-msg="studyLabel"></h3>
       <button data-study="en"><span class="tile">Aa</span><span data-msg="enName"></span></button>
       <button data-study="ko"><span class="tile ko">가</span><span data-msg="koName"></span></button>
+      <button data-study="ja"><span class="tile ja">あ</span><span data-msg="jaName"></span></button>
       <hr><h3 data-msg="uiLabel"></h3>
       <button lang="en">English</button><button lang="ko">한국어</button></div>`
     document.querySelector('.tools').append(picker)
@@ -115,12 +116,13 @@ const i18n = (() => {
     for (const b of menu.querySelectorAll('[data-study]')) b.setAttribute('aria-pressed', String(study === b.dataset.study))
     document.body.classList.toggle('onboarding', !study)
     document.body.classList.toggle('korean', study === 'ko')
-    if (study === 'ko') {
+    document.body.classList.toggle('japanese', study === 'ja')
+    if (study === 'ko' || study === 'ja') {
       document.querySelector('#speak').hidden = true
       const entry = document.querySelector('#entry')
       if (entry) {
-        entry.dataset.label = 'koEntry'
-        entry.lang = document.querySelector('h1').lang = 'ko'
+        entry.dataset.label = study + 'Entry'
+        entry.lang = document.querySelector('h1').lang = study
       }
     }
     apply(saved)

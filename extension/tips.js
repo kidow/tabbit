@@ -31,7 +31,7 @@ const facts = [
   [4, 'tip21']
 ]
 
-const lessonTips = i18n.study === 'ko' ? Array.from({ length: 6 }, (_, i) => [null, 'koTip' + i]) : facts
+const lessonTips = ['ko', 'ja'].includes(i18n.study) ? Array.from({ length: 6 }, (_, i) => [null, i18n.study + 'Tip' + i]) : facts
 let remainingTips = []
 let lastTip
 let tipTimer

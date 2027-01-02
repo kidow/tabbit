@@ -44,7 +44,10 @@ function savedQuestion() {
 const statusLine = el('#status')
 const enable = el('#enable')
 const studyingKorean = i18n.study === 'ko'
-const config = studyingKorean ? { expectedInputs: [{ type: 'text' }], expectedOutputs: [{ type: 'text' }] } : { expectedOutputs: [{ type: 'text', languages: ['en'] }] }
+const studyingJapanese = i18n.study === 'ja'
+const asianCourse = studyingJapanese ? japaneseCourse : studyingKorean ? koreanCourse : null
+const config = studyingJapanese ? { expectedOutputs: [{ type: 'text', languages: ['ja'] }] }
+  : studyingKorean ? { expectedInputs: [{ type: 'text' }], expectedOutputs: [{ type: 'text' }] } : { expectedOutputs: [{ type: 'text', languages: ['en'] }] }
 const responseConstraint = {
   type: 'object', required: ['sentence'],
   properties: { sentence: { type: 'string' } }
@@ -138,6 +141,7 @@ document.addEventListener('localechange', () => {
 })
 
 async function showQuestion(download = false) {
+  if (studyingJapanese) kana.busy(true)
   fallbackMessage = refreshQuestion = null
   playback.clear()
   feedback.hidden = enable.hidden = el('h1').hidden = true
@@ -148,24 +152,25 @@ async function showQuestion(download = false) {
   if (!download) showLoadingTip()
   let question
   try {
-    if (studyingKorean) {
+    if (asianCourse) {
       await pendingSave
       const data = await learning.read().catch(() => learning.empty())
-      const plan = koreanCourse.select(data)
+      const plan = asianCourse.select(data)
       if (plan.skill !== 'hangul') {
         question = await requestQuestion(download, plan, data.history.slice(0, 12))
       }
       if (!question) {
-        question = koreanCourse.build(plan)
+        question = asianCourse.build(plan)
         if (plan.skill === 'hangul') statusLine.textContent = ''
         else question[7].mode = 'basic'
       } else statusLine.textContent = ''
-      localStorage.setItem(koreanCourse.previousKey, question[7].frame)
+      localStorage.setItem(asianCourse.previousKey, question[7].frame)
     } else question = await requestQuestion(download)
   } finally {
+    if (studyingJapanese) kana.busy(false)
     stopLoadingTip()
   }
-  if (question && !studyingKorean) {
+  if (question && !asianCourse) {
     localStorage.setItem('tabbit.previous', question[1])
     statusLine.textContent = ''
   }
@@ -174,6 +179,7 @@ async function showQuestion(download = false) {
   const data = await learning.read().catch(() => learning.empty())
   const meta = question[7]
   meta.format = learning.questionFormat(data, meta.skill)
+  if (studyingJapanese && question[3].length === 1 && meta.format === 'guided') meta.format = 'choice'
   renderQuestion(question)
 }
 
@@ -204,7 +210,7 @@ async function requestQuestion(download, plan, recent) {
       return await timed(25000, 'quizTimeout', async signal => {
         model ??= await LanguageModel.create({ ...config, signal })
         phase = 'generate'
-        return studyingKorean ? koreanCourse.generate(model, signal, plan, recent) : generate(model, signal)
+        return asianCourse ? asianCourse.generate(model, signal, plan, recent) : generate(model, signal)
       })
     }
   } catch (error) {
@@ -235,7 +241,8 @@ function renderQuestion(question) {
   choices.replaceChildren()
   choices.hidden = !choice
   el('#actions').hidden = choice
-  const mask = studyingKorean ? koreanCourse.initials(answer) : answer.split(' ').map(w => w[0] + '＿'.repeat(w.length - 1)).join(' ')
+  const mask = studyingJapanese ? (answer.length === 1 ? '＿' : answer[0] + '＿'.repeat(answer.length - 1))
+    : studyingKorean ? koreanCourse.initials(answer) : answer.split(' ').map(w => w[0] + '＿'.repeat(w.length - 1)).join(' ')
   const [start, end] = sentence.split('___')
   let translation = meaning
   el('#type').hidden = !source
@@ -250,7 +257,7 @@ function renderQuestion(question) {
   el('#start').textContent = start
   el('#end').textContent = end
   const clue = el('#clue')
-  clue.hidden = choice || studyingKorean
+  clue.hidden = choice || !!asianCourse
   const hint = el('#hint')
   const notice = el('#notice')
   hint.hidden = guided && answer.length <= 2
@@ -262,9 +269,9 @@ function renderQuestion(question) {
   entry.readOnly = choice
   entry.disabled = choice
   entry.placeholder = guided ? mask.replaceAll('＿', '·') : ''
-  if (studyingKorean && !choice) {
+  if (asianCourse && !choice) {
     koreanCourse.tiles(tiles, entry, options)
-    hint.hidden = guided
+    hint.hidden = guided || (studyingJapanese && answer.length === 1)
   }
   if (choice) {
     for (const word of curriculum.choices(answer, options)) {
@@ -284,11 +291,11 @@ function renderQuestion(question) {
     }
   }
   entry.removeAttribute('aria-invalid')
-  entry.style.setProperty('--width', (studyingKorean ? answer.length + 0.55 : Math.max(3.35, answer.length * 0.58 + 0.5)) + 'em')
+  entry.style.setProperty('--width', (asianCourse ? answer.length + 0.55 : Math.max(3.35, answer.length * 0.58 + 0.5)) + 'em')
   notice.replaceChildren()
   say(el('#checkText'), 'check')
   refreshQuestion = async () => {
-    if (studyingKorean) {
+    if (asianCourse) {
       el('#meaning').textContent = t(meta.cue)
       if (!hint.disabled) clue.textContent = ''
       return
@@ -316,7 +323,7 @@ function renderQuestion(question) {
   }
   refreshQuestion()
   hint.onclick = () => {
-    if (studyingKorean) {
+    if (asianCourse) {
       clue.hidden = false
       clue.textContent = mask
     } else say(clue, 'masked', { mask: guided ? answer.slice(0, 2) + '＿'.repeat(Math.max(0, answer.length - 2)) : mask, count: answer.replaceAll(' ', '').length })
@@ -343,7 +350,7 @@ function renderQuestion(question) {
     entry.removeAttribute('aria-invalid')
     entry.value = answer
     entry.readOnly = true
-    say(el('strong'), correct ? 'correct' : 'solution', { answer })
+    say(el('#result strong'), correct ? 'correct' : 'solution', { answer })
     say(el('#reason'), reason)
     playback.read(meta.skill === 'hangul' ? answer : start + answer + end)
     next.focus({ preventScroll: true })
@@ -351,7 +358,7 @@ function renderQuestion(question) {
   solve.onsubmit = event => {
     event.preventDefault()
     if (solve.hidden) return
-    const input = entry.value.normalize('NFC').trim().replace(/\s+/g, ' ')
+    const input = entry.value.normalize(studyingJapanese ? 'NFKC' : 'NFC').trim().replace(/\s+/g, ' ')
     if (input && !firstInput) firstInput = input
     const value = input.toLowerCase()
     if (value === answer.toLowerCase()) return finish(true)
@@ -398,5 +405,6 @@ document.addEventListener('keydown', event => {
 })
 document.addEventListener('DOMContentLoaded', async () => {
   await i18n.init()
-  if (i18n.study) showQuestion()
+  if (studyingJapanese) await kana.init()
+  else if (i18n.study) showQuestion()
 })

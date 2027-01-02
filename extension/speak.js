@@ -212,6 +212,7 @@ window.addEventListener('pagehide', () => {
 })
 document.addEventListener('DOMContentLoaded', async () => {
   await i18n.init()
+  if (i18n.study !== 'en') return location.replace('index.html')
   say(record.querySelector('span'), 'speak')
   check()
 })

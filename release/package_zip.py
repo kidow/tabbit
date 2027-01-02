@@ -7,7 +7,7 @@ def package_extension(root, out):
     files = ["manifest.json", "index.html", "speak.html", "style.css", "colors.css",
              "i18n.js", "locales/en.js", "locales/ko.js",
              "_locales/en/messages.json", "_locales/ko/messages.json",
-             "learning.js", "curriculum.js", "korean.js", "progress.js",
+             "learning.js", "curriculum.js", "korean.js", "japanese.js", "kana.js", "kana.css", "progress.js",
              "quiz.js", "speak.js", "playback.js", "ui.js", "tips.js", *manifest["icons"].values()]
     package = out / ("Tabbit-" + manifest["version"] + ".zip")
     if not package.exists():

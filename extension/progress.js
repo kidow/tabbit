@@ -27,7 +27,7 @@
       label.textContent = t(skill) + ' ' + learning.levels[area.level] + ' (' + area.correct + '/' + area.total + ')'
       el('#levels').append(label)
     }
-    reset.hidden = !data.total
+    reset.hidden = !data.total && !data.kana
     const list = el('#attempts')
     list.replaceChildren()
     let count = 0
@@ -64,9 +64,10 @@
     dialog.scrollTop = 0
   }
   reset.onclick = async () => {
-    if (!confirm(t(i18n.study === 'ko' ? 'koReset' : 'enReset'))) return
+    if (!confirm(t(i18n.study + 'Reset'))) return
     try {
       await learning.reset()
+      if (i18n.study === 'ja') return location.reload()
       display(learning.empty())
     } catch { summary.textContent = t('resetError') }
   }
