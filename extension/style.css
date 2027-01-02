@@ -1,6 +1,6 @@
 @import url("colors.css");
 *{box-sizing:border-box}
-body{--p:var(--primary);--ink:#28233d;--line:#dfdce7;--gray:#726f81;margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:radial-gradient(ellipse at center,var(--background) 30%,transparent 86%),radial-gradient(#e9e5df 0.85px,transparent 1px) 0 0/22px 22px,var(--background);min-height:100svh;display:flex;flex-direction:column}
+body{--p:var(--primary);--ink:#28233d;--line:#dfdce7;--gray:#655e78;margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:radial-gradient(ellipse at center,var(--background) 30%,transparent 86%),radial-gradient(#e9e5df 0.85px,transparent 1px) 0 0/22px 22px,var(--background);min-height:100svh;display:flex;flex-direction:column}
 
 button{cursor:pointer;color:inherit;background:none;border:0;font:inherit;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .16s,transform .16s,border-color .16s}
 button:focus-visible{outline:3px solid #aa94ff;outline-offset:4px}
@@ -13,7 +13,7 @@ b.brand{display:flex;align-items:center;gap:9px;font:900 27px/1 "Arial Rounded M
 .brand svg{width:39px;height:39px}
 
 nav{display:flex;border-radius:18px;background:#eeebf3;padding:5px;gap:3px}
-nav button{font-weight:650;color:#706b7c;font-size:15px;width:119px;height:40px;border-radius:14px}
+nav button{font-weight:650;color:var(--gray);font-size:15px;width:119px;height:40px;border-radius:14px}
 nav button[aria-pressed=true]{background:white;color:var(--p);box-shadow:0 2px 5px #37225b13,0 0 0 1px #36245806}
 
 .tools{justify-self:end;display:flex;gap:12px}
@@ -30,7 +30,7 @@ h1{font:normal clamp(36px,4.7vw,66px)/1.25 Georgia,"Times New Roman",serif;lette
 p{margin:14px 0 0;color:var(--gray);font-size:18px;letter-spacing:-.03em}
 
 
-kbd{font:500 13px system-ui;border:1px solid #dedbe6;border-radius:6px;color:#777285;min-width:23px;padding:2px 5px;background:#faf9fc;display:inline-block}
+kbd{font:500 13px system-ui;border:1px solid #dedbe6;border-radius:6px;color:var(--gray);min-width:23px;padding:2px 5px;background:#faf9fc;display:inline-block}
 
 .primary{background:var(--p);border-radius:16px;color:white;font-weight:650;padding:13px 22px;box-shadow:0 3px #472ea9}
 .primary:hover{background:#5135b6}
