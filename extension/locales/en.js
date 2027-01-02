@@ -1,4 +1,8 @@
 const messagesEN = {
+  "appearance": "Appearance",
+  "systemTheme": "System",
+  "lightTheme": "Light",
+  "darkTheme": "Dark",
   "jaName": "Japanese",
   "jaEntry": "Missing Japanese text",
   "jaReplay": "Listen in Japanese",

@@ -1,4 +1,8 @@
 const messagesKO = {
+  "appearance": "화면 모드",
+  "systemTheme": "시스템 설정",
+  "lightTheme": "라이트",
+  "darkTheme": "다크",
   "jaName": "일본어",
   "jaEntry": "빈칸에 들어갈 일본어",
   "jaReplay": "일본어 발음 듣기",

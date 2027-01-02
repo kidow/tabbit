@@ -1,4 +1,19 @@
 const i18n = (() => {
+  const themeKey = 'tabbit.theme'
+  const modes = ['system', 'light', 'dark']
+  function syncTheme() {
+    const value = localStorage.getItem(themeKey)
+    const mode = modes.includes(value) ? value : 'system'
+    document.documentElement.dataset.theme = mode
+    const select = document.querySelector('#theme')
+    if (select) select.value = mode
+  }
+  syncTheme()
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === themeKey) syncTheme()
+  })
+  window.addEventListener('pageshow', syncTheme)
+
   const key = 'tabbit.language'
   const storage = globalThis.chrome?.storage
   const studyKey = 'tabbit.study'
@@ -50,8 +65,18 @@ const i18n = (() => {
       <button data-study="ko"><span class="tile ko">가</span><span data-msg="koName"></span></button>
       <button data-study="ja"><span class="tile ja">あ</span><span data-msg="jaName"></span></button>
       <hr><h3 data-msg="uiLabel"></h3>
-      <button lang="en">English</button><button lang="ko">한국어</button></div>`
+      <button lang="en">English</button><button lang="ko">한국어</button>
+      <hr><label class="appearance"><span data-msg="appearance"></span>
+      <select id="theme"><option value="system" data-msg="systemTheme"></option>
+      <option value="light" data-msg="lightTheme"></option>
+      <option value="dark" data-msg="darkTheme"></option></select></label></div>`
     document.querySelector('.tools').append(picker)
+    syncTheme()
+    picker.querySelector('#theme').onchange = event => {
+      try { localStorage.setItem(themeKey, event.target.value) }
+      catch { alert(t('storageError')) }
+      syncTheme()
+    }
     const toggle = picker.firstElementChild
     const menu = picker.lastElementChild
     function expand(show) {
