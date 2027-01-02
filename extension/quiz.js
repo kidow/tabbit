@@ -245,7 +245,7 @@ function renderQuestion(question) {
   const [type, sentence, options, answer, meaning, reason, source] = question
   const [start, end] = sentence.split('___')
   el('#meaning').textContent = meaning === '빈칸에 들어갈 단어를 고르세요.' ? '' : meaning
-  el('#type').textContent = 'Tabbit · ' + type
+  el('#type').hidden = !source
   if (source) {
     const link = document.createElement('a')
     link.href = source
