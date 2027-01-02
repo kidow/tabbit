@@ -243,7 +243,7 @@ function renderQuestion(question) {
   hint.disabled = skip.disabled = solve.hidden = entry.readOnly = false
   entry.value = ''
   entry.readOnly = choice
-  entry.tabIndex = choice ? -1 : 0
+  entry.disabled = choice
   entry.placeholder = guided ? mask.replaceAll('＿', '·') : ''
   if (choice) {
     for (const word of curriculum.choices(answer, options)) {
