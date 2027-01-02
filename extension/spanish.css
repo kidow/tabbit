@@ -78,6 +78,7 @@ input.blank{background:var(--primary-soft);font:inherit;letter-spacing:inherit;c
 .keys button{border-radius:11px;background:var(--surface);border:1px solid var(--line);width:42px;height:42px;font:22px Georgia}
 .keys button:hover{color:var(--p);border-color:var(--p)}
 .units{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.units + .actions{margin-top:24px}
 .units button{text-align:left;justify-content:start;border-radius:16px;gap:12px;border:1px solid var(--line);padding:14px 12px;background:var(--surface)}
 .units button:hover{border-color:var(--p)}
 .units span{background:var(--primary-soft);color:var(--p);font-size:14px;font-weight:700;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
