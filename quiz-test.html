@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>Tabbit 영어 퀴즈 검증</title>
+<style>
+body{max-width:680px;margin:8vh auto;padding:20px;font:17px/1.6 system-ui;color:#182d34}
+button{font:inherit;padding:8px 16px;border:none;border-radius:8px;background:#13685d;color:white;cursor:pointer}
+button:disabled{opacity:.5}
+pre{white-space:pre-wrap;font:inherit;border-top:1px solid #ccd;padding-top:16px}
+</style>
+<h1>영어 퀴즈 검증</h1>
+<p id="status" role="status">Gemini Nano 확인 중…</p>
+<button disabled>5문제 생성</button>
+<pre></pre>
+<script>
+const info = document.querySelector('#status')
+const button = document.querySelector('button')
+const output = document.querySelector('pre')
+const topics = ['past tense', 'verb-noun collocation', 'everyday conversation', 'phrasal verb', 'reading comprehension']
+async function check(){
+  try {
+    if (!globalThis.LanguageModel) throw Error('이 페이지에서 Prompt API를 사용할 수 없습니다.')
+    const state = await LanguageModel.availability()
+    info.textContent = 'Gemini Nano · ' + state
+    if(state === 'unavailable') return
+    if(state !== 'available') button.textContent = '모델 다운로드 후 5문제 생성'
+    button.disabled = false
+  } catch(e){ info.textContent = e.message }
+}
+button.onclick = async () => {
+  button.disabled = true
+  output.textContent = ''
+  let model
+  try {
+    info.textContent = '모델 준비 중…'
+    model = await LanguageModel.create({monitor(m){
+      m.addEventListener('downloadprogress', e => info.textContent = '다운로드 ' + Math.round(e.loaded*100) + '%')
+    }})
+    for (const [i, topic] of topics.entries()){
+      info.textContent = (i+1) + '/5 생성 중…'
+      const start = performance.now()
+      const result = await model.prompt('Write one new B1 English multiple-choice quiz about ' + topic + '. Include enough context for exactly one correct answer. Give three distinct options A, B, C, then the answer letter and a short explanation. Use English only. No introduction.')
+      output.textContent += (i+1) + '. ' + topic + ' · ' + ((performance.now()-start)/1000).toFixed(1) + 's\n' + result + '\n\n'
+    }
+    info.textContent = '5문제 생성 완료 · 정답 검토 전'
+  } catch(e){ info.textContent = e.message }
+  finally { model?.destroy(); button.disabled = false }
+}
+check()
+</script>
+</html>

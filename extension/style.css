@@ -1,3 +1,5 @@
+#status:not(:empty){margin:24px auto 12px;color:#575366;font-size:15px;text-wrap:balance}
+#enable{font-size:14px;padding:9px 18px}
 *{box-sizing:border-box}
 body{margin:0;background:#faf9f6;color:#242332;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;min-height:100svh;display:grid;justify-items:center;align-items:start;padding:clamp(44px,24vh,280px) 20px 50px;word-break:keep-all}
 main{width:min(100%,640px);min-width:0;text-align:center}

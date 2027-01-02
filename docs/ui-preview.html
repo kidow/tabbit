@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tabbit · 학습 화면 시안</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f6;color:#242332;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;min-height:100svh;display:grid;justify-items:center;align-items:start;padding:clamp(44px,24vh,280px) 20px 50px;word-break:keep-all}
+main{width:min(100%,640px);min-width:0;text-align:center}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #9e87ff;outline-offset:4px}
+nav{display:inline-flex;background:#efeee9;border-radius:24px;padding:4px;gap:3px}
+nav button{color:#69676d;font-weight:550;font-size:14px;border-radius:20px;padding:6px 19px}
+nav [aria-pressed=true]{color:#5840c2;background:white;box-shadow:0 1px 4px #29232117}
+h1{font:normal clamp(32px,5vw,51px)/1.25 Georgia,serif;letter-spacing:-.035em;margin:40px 0 12px;text-wrap:balance}
+h1.kr{font:650 clamp(25px,4vw,35px)/1.4 -apple-system,sans-serif;letter-spacing:-.04em}
+u{display:inline-block;min-width:1.95em;height:1.1em;vertical-align:baseline;text-decoration:none;color:#6249ce;border-bottom:3px solid #846ce3}
+u:empty{height:0}
+p{margin:0;color:#696775}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0 24px}
+.choices button{background:#fff;border:1px solid #dddbe3;border-radius:14px;padding:17px 8px;font-size:19px;font-weight:500;box-shadow:0 2px 2px #28234006;transition:background .15s}
+.choices button:hover:enabled{background:#f4f1ff;border-color:#9077df}
+.choices button:disabled{cursor:default;color:#85818e}
+.choices button.good{background:#ebf7ef;border-color:#71b592;color:#146740}
+.choices button.bad{background:#fff1ed;border-color:#df9184;color:#a23723}
+small,a{font-size:14px;color:#6e6977}
+a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b6b1bd}
+#feedback{max-width:520px;margin:auto}
+#feedback p{margin:6px 0 14px}
+strong{color:#312c43}
+.primary{background:#6044c8;color:white;padding:12px 27px;border-radius:13px;font-weight:600}
+.primary:hover{background:#5135b6}
+footer{margin-top:24px;display:flex;align-items:center;justify-content:center;gap:24px}
+#mic{margin:33px auto 16px}
+.wave{height:44px;display:flex;align-items:center;justify-content:center;gap:4px;margin:24px 0 12px}
+.wave i{height:var(--h);width:4px;border-radius:3px;background:#8266db;animation:pulse .65s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes pulse{to{transform:scaleY(.3)}}
+@media(prefers-reduced-motion:reduce){.wave i{animation:none}}
+del{color:#a23723} ins{color:#146740;text-decoration:none;background:#e2f3e7}
+.result{font:26px/1.6 Georgia,serif;margin:24px 0 12px}
+@media(max-width:520px){body{padding-top:12vh}.choices{grid-template-columns:1fr;gap:8px}.choices button{padding:11px}.kr{margin-top:32px}}
+</style>
+<main>
+<nav aria-label="연습 방식"><button aria-pressed="true">객관식</button><button aria-pressed="false">말하기</button></nav>
+<div id="stage"></div>
+<div id="feedback" aria-live="polite"></div>
+</main>
+<script>
+const stage=document.querySelector('#stage'),feedback=document.querySelector('#feedback')
+const modes=[...document.querySelectorAll('nav button')]
+const items=[
+ {before:"So, what's ",after:"?",ko:"그래, 요즘 별일 없어?",words:['newly','new','newness'],right:1,
+ why:['newly는 ‘최근에’라는 뜻의 부사예요. 여기서는 형용사 new가 필요해요.','인사를 나눈 뒤 새로운 소식이 있는지 가볍게 물을 때 쓰는 표현이에요.','newness는 ‘새로움’이라는 명사예요. 여기서는 ‘새로운’이라는 뜻의 new를 써요.'],
+ source:'<a href="https://learnenglish.britishcouncil.org/free-resources/speaking/b1/keeping-conversation-going" target="_blank" rel="noopener">British Council · 원문 보기 ↗</a>'},
+ {before:"I've lived here ",after:" 2020.",ko:"나는 2020년부터 여기 살고 있어요.",words:['for','during','since'],right:2,
+ why:['for 뒤에는 three years처럼 기간을 써요. 2020년은 시작 시점이에요.','during 2020은 ‘2020년 동안’이에요. 지금까지 이어지는 시작점에는 since를 써요.','since 뒤에 시작 시점을 쓰면 그때부터 지금까지 이어진다는 뜻이에요.'],source:'<small>Tabbit · 직접 만든 예문</small>'}]
+let index=0
+function mode(i){
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ feedback.replaceChildren()
+ if(i===1){speak();return}
+ const q=items[index]
+ stage.innerHTML='<h1 lang="en">'+q.before+'<u aria-label="빈칸"></u>'+q.after+'</h1><p>'+q.ko+'</p><div class="choices"></div>'
+ q.words.forEach((w,j)=>{
+ const b=document.createElement('button');b.textContent=w
+ stage.querySelector('.choices').append(b)
+ b.onclick=()=>{
+ const all=stage.querySelectorAll('button')
+ all.forEach(x=>x.disabled=true)
+ const gap=stage.querySelector('u')
+ gap.textContent=q.words[q.right];gap.removeAttribute('aria-label')
+ if(j!==q.right){b.className='bad';b.textContent='× '+w}
+ all[q.right].className='good';all[q.right].textContent='✓ '+q.words[q.right]
+ feedback.innerHTML='<strong>'+(j===q.right?'정답이에요!':'정답은 '+q.words[q.right]+'예요.')+'</strong><p>'+q.why[j]+'</p><footer>'+q.source+'<button class="primary">다음 문제 →</button></footer>'
+ feedback.querySelector('button').onclick=()=>{index=1-index;mode(0)}
+ }
+ })
+}
+function speak(){
+ stage.innerHTML='<h1 class="kr">그녀는 매일 학교에 가요.</h1><p>영어로 말해 보세요</p><div id="mic"><button class="primary">말하기</button></div><small>화면 시안 · 실제 녹음은 하지 않아요</small>'
+ const mic=stage.querySelector('#mic')
+ mic.firstChild.onclick=()=>{
+ mic.innerHTML='<div class="wave" aria-hidden="true">'+Array.from({length:27},(_,i)=>'<i style="--h:'+(9+34*Math.abs(Math.sin(i*3.8))*Math.sin(i/27*Math.PI))+'px;--d:-'+(i%7)/7+'s"></i>').join('')+'</div><button class="primary">녹음 끝내기</button>'
+ mic.querySelector('button').onclick=()=>{
+ mic.innerHTML='<div class="result">She <del>go</del> <ins>goes</ins> to school every day.</div><p>주어가 she일 때 현재형 go는 goes로 바뀌어요.</p><footer><button class="primary">다시 말하기</button></footer>'
+ mic.querySelector('button').onclick=speak
+ }
+ }
+}
+modes.forEach((b,i)=>b.onclick=()=>mode(i));mode(0)
+</script>
+</html>

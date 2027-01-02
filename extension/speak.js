@@ -117,7 +117,7 @@ async function analyze(blob) {
   record.disabled = true
   record.textContent = '분석 중…'
   statusLine.textContent = '말한 문장을 확인하고 있어요.'
-  const context = new AudioContext()
+  const context = new AudioContext({ sampleRate: 16000 })
   try {
     const audio = await context.decodeAudioData(await blob.arrayBuffer())
     if (audio.duration < 0.4 || !audio.getChannelData(0).some(x => Math.abs(x) > 0.01)) {

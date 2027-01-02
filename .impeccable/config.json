@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "extension/style.css"
+        ],
+        "createdAt": "2026-12-30T15:09:36.542Z",
+        "reason": "Codex review: #gap:empty draws the quiz blank as a short underline with 2px rounded ends, not a card."
+      }
+    ]
+  }
+}
