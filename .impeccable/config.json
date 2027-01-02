@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-30T15:09:36.542Z",
         "reason": "Codex review: #gap:empty draws the quiz blank as a short underline with 2px rounded ends, not a card."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "extension/style.css"
+        ],
+        "createdAt": "2027-01-02T15:17:26.297Z",
+        "reason": "Codex review: the rotated 12x6 pseudo-element on the selected language draws a checkmark with two 2px borders, not a card accent."
       }
     ]
   }
