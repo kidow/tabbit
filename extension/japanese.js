@@ -113,5 +113,25 @@ const japaneseCourse = (() => {
     }
     throw new QuizError('format')
   }
-  return { select, build, generate, previousKey }
+  function tiles(container, input, options) {
+    container.hidden = false
+    const letters = [...new Set(options.join(''))]
+    const keys = curriculum.choices('', letters)
+    for (const letter of [...keys, '⌫']) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = letter
+      if (letter === '⌫') {
+        button.dataset.label = 'erase'
+        button.setAttribute('aria-label', t('erase'))
+      }
+      button.onclick = () => {
+        if (letter === '⌫') input.value = input.value.slice(0, -1)
+        else if (input.value.length < input.maxLength) input.value += letter
+        input.dispatchEvent(new Event('input'))
+      }
+      container.append(button)
+    }
+  }
+  return { select, build, generate, tiles, previousKey }
 })()

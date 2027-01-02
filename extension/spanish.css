@@ -1,7 +1,6 @@
 #cards{width:min(100%,980px);flex-wrap:wrap}
 #cards .de,#languages .de{background:#dfecff;color:#254e99}
-@media(min-width:601px) and (max-width:810px){#cards button{flex:0 0 29%}}
-@media(max-width:600px){#cards [data-study=de]{grid-column:1/-1;justify-self:center;width:49%}}
+@media(min-width:601px) and (max-width:810px){#cards button{flex:0 0 42%}}
 .german #spanish .box span{font-size:22px}
 .german #spanish .hero{font-size:clamp(31px,4.4vw,60px)}
 .german #spanish .deck .hero{font-size:clamp(32px,4.3vw,56px)}

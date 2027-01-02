@@ -43,12 +43,11 @@ function savedQuestion() {
 
 const statusLine = el('#status')
 const enable = el('#enable')
-const studyingKorean = i18n.study === 'ko'
 const studyingJapanese = i18n.study === 'ja'
-const asianCourse = studyingJapanese ? japaneseCourse : studyingKorean ? koreanCourse : null
+const asianCourse = studyingJapanese ? japaneseCourse : null
 const config = ['es','de'].includes(i18n.study) ? { expectedOutputs: [{ type: 'text', languages: [i18n.study] }] }
   : studyingJapanese ? { expectedOutputs: [{ type: 'text', languages: ['ja'] }] }
-  : studyingKorean ? { expectedInputs: [{ type: 'text' }], expectedOutputs: [{ type: 'text' }] } : { expectedOutputs: [{ type: 'text', languages: ['en'] }] }
+  : { expectedOutputs: [{ type: 'text', languages: ['en'] }] }
 const responseConstraint = {
   type: 'object', required: ['sentence'],
   properties: { sentence: { type: 'string' } }
@@ -243,7 +242,7 @@ function renderQuestion(question) {
   choices.hidden = !choice
   el('#actions').hidden = choice
   const mask = studyingJapanese ? (answer.length === 1 ? '＿' : answer[0] + '＿'.repeat(answer.length - 1))
-    : studyingKorean ? koreanCourse.initials(answer) : answer.split(' ').map(w => w[0] + '＿'.repeat(w.length - 1)).join(' ')
+    : answer.split(' ').map(w => w[0] + '＿'.repeat(w.length - 1)).join(' ')
   const [start, end] = sentence.split('___')
   let translation = meaning
   el('#type').hidden = !source
@@ -271,7 +270,7 @@ function renderQuestion(question) {
   entry.disabled = choice
   entry.placeholder = guided ? mask.replaceAll('＿', '·') : ''
   if (asianCourse && !choice) {
-    koreanCourse.tiles(tiles, entry, options)
+    japaneseCourse.tiles(tiles, entry, options)
     hint.hidden = guided || (studyingJapanese && answer.length === 1)
   }
   if (choice) {

@@ -18,7 +18,7 @@ const i18n = (() => {
   const storage = globalThis.chrome?.storage
   const studyKey = 'tabbit.study'
   const stored = localStorage.getItem(studyKey)
-  let study = ['en', 'ko', 'ja', 'es', 'de'].includes(stored) ? stored : null
+  let study = ['en', 'ja', 'es', 'de'].includes(stored) ? stored : null
   let lang = 'en'
   function choose(value) {
     localStorage.setItem(studyKey, value)
@@ -62,7 +62,6 @@ const i18n = (() => {
       </button><div id="languages" hidden>
       <h3 data-msg="studyLabel"></h3>
       <button data-study="en"><span class="tile">Aa</span><span data-msg="enName"></span></button>
-      <button data-study="ko"><span class="tile ko">가</span><span data-msg="koName"></span></button>
       <button data-study="ja"><span class="tile ja">あ</span><span data-msg="jaName"></span></button>
       <button data-study="es"><span class="tile es">Ñ</span><span data-msg="esName"></span></button>
       <button data-study="de"><span class="tile de">Ä</span><span data-msg="deName"></span></button>
@@ -124,7 +123,6 @@ const i18n = (() => {
       document.addEventListener('localechange', () => {
         control.querySelector('b').textContent = lang === 'ko' ? '한국어' : 'English'
         document.querySelector('#cards [data-study=en] small').textContent = lang === 'en' ? '영어' : 'English'
-        document.querySelector('#cards [data-study=ko] small').textContent = lang === 'ko' ? 'Korean' : '한국어'
       })
     }
     for (const button of menu.querySelectorAll('button[lang]')) {
@@ -146,7 +144,7 @@ const i18n = (() => {
     let saved
     try { saved = storage ? (await storage.local.get(key))[key] : localStorage.getItem(key) } catch {}
     if (!study) {
-      const existing = stored !== 'pending' && (saved || localStorage.getItem('tabbit.previous')
+      const existing = !stored && (saved || localStorage.getItem('tabbit.previous')
         || localStorage.getItem('tabbit.last') || localStorage.getItem('tabbit.muted')
         || localStorage.getItem('tabbit.learning.v1') || (await storage?.local.get('tabbit.learning.v1').catch(() => null))?.['tabbit.learning.v1'])
       if (existing || document.body.classList.contains('speak')) {
@@ -156,12 +154,11 @@ const i18n = (() => {
     }
     for (const b of menu.querySelectorAll('[data-study]')) b.setAttribute('aria-pressed', String(study === b.dataset.study))
     document.body.classList.toggle('onboarding', !study)
-    document.body.classList.toggle('korean', study === 'ko')
     document.body.classList.toggle('japanese', study === 'ja')
     document.body.classList.toggle('spanish', study === 'es' || study === 'de')
     document.body.classList.toggle('german', study === 'de')
     if (study === 'es' || study === 'de') document.querySelector('#speak').hidden = true
-    if (study === 'ko' || study === 'ja') {
+    if (study === 'ja') {
       document.querySelector('#speak').hidden = true
       const entry = document.querySelector('#entry')
       if (entry) {
