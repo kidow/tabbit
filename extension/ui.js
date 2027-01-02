@@ -14,10 +14,10 @@
 <path stroke="#ffb45c" stroke-width="6" stroke-linecap="round" d="M39 20l-4 13M61 20l4 13"/>
 <g fill="currentColor"><ellipse cx="35" cy="54" rx="4" ry="5"/><ellipse cx="65" cy="54" rx="4" ry="5"/></g>
 <path d="M44 61Q50 69 56 61" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>Tabbit</b>
-<nav><button id="quiz" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.8 15zM13.5 6l4 4M13 20h7"/></svg>직접 입력</button><button id="speak" aria-pressed="false"><svg class="i"><use href="#mic"/></svg>말하기</button></nav>
-<div class="tools"><button id="sound" title="소리 끄기" aria-label="소리 끄기"><svg class="i"><use href="#voice"/></svg></button><button id="keys" aria-label="단축키" title="단축키"><svg class="i" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg></button></div></header>
-<dialog id="help"><button class="circle" aria-label="닫기">✕</button><h2>단축키</h2><p>정답 확인 <kbd>Enter</kbd></p><p>말하기 시작 · 끝내기 <kbd>Space</kbd></p><p>다음 문제 <kbd>Enter</kbd></p><p>단축키 닫기 <kbd>Esc</kbd></p></dialog>`)
-  document.querySelector('main').insertAdjacentHTML('afterbegin', `<svg id="bunny" viewBox="0 0 340 225" aria-label="태빗 토끼" role="img">
+<nav><button id="quiz" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.8 15zM13.5 6l4 4M13 20h7"/></svg><span data-msg="quiz"></span></button><button id="speak" aria-pressed="false"><svg class="i"><use href="#mic"/></svg><span data-msg="speak"></span></button></nav>
+<div class="tools"><button id="sound" title="소리 끄기" data-label="mute"><svg class="i"><use href="#voice"/></svg></button><button id="keys" data-label="keys" title="단축키"><svg class="i" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg></button></div></header>
+<dialog id="help"><button class="circle" data-label="close">✕</button><h2><span data-msg="keys"></span></h2><p><span data-msg="check"></span> <kbd>Enter</kbd></p><p><span data-msg="toggle"></span> <kbd>Space</kbd></p><p><span data-msg="next"></span> <kbd>Enter</kbd></p><p><span data-msg="closeKeys"></span> <kbd>Esc</kbd></p></dialog>`)
+  document.querySelector('main').insertAdjacentHTML('afterbegin', `<svg id="bunny" viewBox="0 0 340 225" data-label="bunny" role="img">
 <ellipse cx="170" cy="209" rx="118" ry="9" fill="#e8e2f2"/>
 <g stroke="#392b60" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
 <path fill="white" d="M101 202q-1-43 29-62h80q30 19 29 62z"/>
@@ -52,7 +52,8 @@
   const sound = get('sound')
   function updateSound() {
     const muted = localStorage.getItem('tabbit.muted') === '1'
-    sound.title = muted ? '소리 켜기' : '소리 끄기'
+    sound.dataset.label = muted ? 'unmute' : 'mute'
+    sound.title = t(sound.dataset.label)
     sound.setAttribute('aria-label', sound.title)
     sound.querySelector('use').setAttribute('href', muted ? '#mute' : '#voice')
     if (muted) playback.stop()
@@ -63,4 +64,5 @@
   }
   window.addEventListener('storage', updateSound)
   updateSound()
+  document.addEventListener('localechange', updateSound)
 })()

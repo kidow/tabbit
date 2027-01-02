@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>New Tab</title>
   <link rel="stylesheet" href="style.css">
+  <script src="locales/en.js" defer></script>
+  <script src="locales/ko.js" defer></script>
+  <script src="i18n.js" defer></script>
   <script src="playback.js" defer></script>
   <script src="tips.js" defer></script>
   <script src="learning.js" defer></script>
@@ -13,7 +16,7 @@
   <script src="ui.js" defer></script>
   <script src="progress.js" defer></script>
 </head>
-<body class="typing">
+<body data-localizing class="typing">
   <main>
     <div role="status" id="status"></div>
     <div id="wait">
@@ -30,7 +33,7 @@
     <h1 hidden lang="en">
     <span id="start">
     </span><span id="gap">
-    <input id="entry" form="solve" lang="en" aria-label="빈칸에 들어갈 영어 단어" aria-describedby="meaning clue" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" enterkeyhint="done">
+    <input id="entry" form="solve" lang="en" data-label="entry" aria-describedby="meaning clue" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" enterkeyhint="done">
     <svg viewBox="0 0 150 14" preserveAspectRatio="none">
     <path d="M4 10 Q50 1 146 7" fill="none" stroke="#7557d9" stroke-width="5" stroke-linecap="round"/>
     </svg>
@@ -46,8 +49,8 @@
     <button type="button" id="hint">
     <svg class="i" viewBox="0 0 24 24">
     <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/>
-    </svg>힌트</button>
-    <button class="primary" id="check">정답 확인 <kbd>↵</kbd>
+    </svg><span data-msg="hint"></span></button>
+    <button class="primary" id="check"><span id="checkText"></span> <kbd>↵</kbd>
     </button>
     </div>
     <div id="notice" role="status">
@@ -55,21 +58,21 @@
     </form>
     <section id="result" hidden aria-live="polite">
       <div><strong></strong><div id="reason"></div><small id="type"></small></div>
-      <button class="primary" id="next">다음 문제 →</button>
+      <button class="primary" id="next"><span data-msg="nextArrow"></span></button>
     </section>
   </main>
-  <footer id="tips"><button id="skip">건너뛰기 →</button></footer>
+  <footer id="tips"><button id="skip"><span data-msg="skip"></span></button></footer>
   <dialog id="progress" aria-labelledby="progress-title">
-    <button class="circle" aria-label="닫기">✕</button>
-    <h2 id="progress-title">학습 기록</h2>
+    <button class="circle" data-label="close">✕</button>
+    <h2 id="progress-title"><span data-msg="history"></span></h2>
     <div id="summary" role="status"></div>
     <div id="levels"></div>
-    <small>첫 답 기준 · 레벨은 연습용 추정치예요.</small>
-    <h3>최근 풀이</h3>
+    <small><span data-msg="estimated"></span></small>
+    <h3><span data-msg="recent"></span></h3>
     <div id="attempts"></div>
     <div class="history-actions">
-      <button id="more">더 보기</button>
-      <button id="reset">기록 초기화</button>
+      <button id="more"><span data-msg="more"></span></button>
+      <button id="reset"><span data-msg="reset"></span></button>
     </div>
   </dialog>
 </body>

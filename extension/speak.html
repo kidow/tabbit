@@ -1,32 +1,35 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>New Tab</title>
   <link rel="stylesheet" href="style.css">
+  <script src="locales/en.js" defer></script>
+  <script src="locales/ko.js" defer></script>
+  <script src="i18n.js" defer></script>
   <script src="playback.js" defer></script>
   <script src="speak.js" defer></script>
   <script src="ui.js" defer></script>
 </head>
-<body class="speak">
+<body data-localizing class="speak">
   <main>
     <h1 class="kr"></h1>
     <p role="status"></p>
     <div class="audio">
       <div class="wave"></div>
-      <button id="record" class="record" disabled><svg class="i"><use href="#mic"/></svg><span>말하기</span></button>
+      <button id="record" class="record" disabled><svg class="i"><use href="#mic"/></svg><span></span></button>
       <div class="wave"></div>
     </div>
     <canvas width="400" height="88" hidden aria-hidden="true"></canvas>
     <section hidden aria-live="polite">
       <div class="result" lang="en" id="heard"></div>
       <p id="suggestion"></p>
-      <p class="example">예시 답안 · <span id="example" lang="en"></span></p>
-      <small>음성 인식 중 표현이 달라질 수 있어요.</small>
+      <p class="example"><span data-msg="example"></span> <span id="example" lang="en"></span></p>
+      <small><span data-msg="transcript"></span></small>
     </section>
-    <small>최대 12초 · 음성은 이 기기에서만 분석해요.</small>
+    <small><span data-msg="audio"></span></small>
   </main>
-  <footer id="tips"><kbd>Space</kbd> 말하기 시작 · 끝내기<button id="skip">건너뛰기 →</button></footer>
+  <footer id="tips"><kbd>Space</kbd> <span data-msg="toggle"></span><button id="skip"><span data-msg="skip"></span></button></footer>
 </body>
 </html>

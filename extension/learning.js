@@ -1,7 +1,7 @@
 // All tabs of this extension share a profile. Serialize read-modify-write operations.
 const learning = (() => {
   const key = 'tabbit.learning.v1'
-  const skills = ['시제', '어휘', '전치사', '조동사', '관계사']
+  const skills = ['tense', 'vocabulary', 'preposition', 'modal', 'relative']
   const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
   const storage = globalThis.chrome?.storage?.local
   const empty = () => ({
@@ -17,7 +17,19 @@ const learning = (() => {
   async function read() {
     // Local file previews have no extension APIs.
     const data = storage ? (await storage.get(key))[key] : JSON.parse(localStorage.getItem(key))
-    return data || empty()
+    if (!data?.skills?.['시제']) return data || empty()
+    // Convert legacy Korean labels on read. The next locked save persists the IDs.
+    const names = {"시제":"tense","어휘":"vocabulary","전치사":"preposition","조동사":"modal","관계사":"relative","현재":"current","진단":"placement","취약":"weak","도전":"challenge","복습":"review","기본":"basic"}
+    const reasons = new Map(Object.entries(messagesKO).filter(([id]) =>
+      /^(reason|basicReason)\d+$/.test(id)).map(([id, text]) => [text, id]))
+    data.skills = Object.fromEntries(Object.entries(data.skills).map(([name, area]) => [names[name] || name, area]))
+    for (const q of data.history) {
+      q.skill = names[q.skill] || q.skill
+      q.mode = names[q.mode] || q.mode
+      q.frame = q.frame?.replace(/^[^:]+/, name => names[name] || name)
+      q.reason = reasons.get(q.reason) || q.reason
+    }
+    return data
   }
 
   function update(data, result) {
@@ -56,23 +68,23 @@ const learning = (() => {
       return attempts.length && attempts.filter(q => q.correct).length / attempts.length < 0.75
     })
     let skill = balanced()
-    let mode = '현재'
-    if (data.total < 10) mode = '진단'
+    let mode = 'current'
+    if (data.total < 10) mode = 'placement'
     else if (roll >= 0.5 && roll < 0.8 && weak.length) {
       skill = choose(weak)
-      mode = '취약'
+      mode = 'weak'
     } else if (roll >= 0.8 && roll < 0.9) {
-      if (stats[skill].level < 5) mode = '도전'
+      if (stats[skill].level < 5) mode = 'challenge'
     } else if (roll >= 0.9) {
       const missed = recent.filter((q, i) => !q.correct && q.frame &&
         !recent.slice(0, i).some(newer => newer.frame === q.frame))
       if (missed.length) {
         const { skill, level, frame } = choose(missed)
-        return { skill, level, frame, mode: '복습' }
+        return { skill, level, frame, mode: 'review' }
       }
     }
-    if (data.total >= 30 && mode === '현재') skill = choose(skills)
-    return { skill, level: stats[skill].level + Number(mode === '도전'), mode }
+    if (data.total >= 30 && mode === 'current') skill = choose(skills)
+    return { skill, level: stats[skill].level + Number(mode === 'challenge'), mode }
   }
 
   function save(result) {

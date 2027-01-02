@@ -4,7 +4,8 @@
   const more = el('#more')
   const reset = el('#reset')
   const open = document.createElement('button')
-  open.title = '학습 기록'
+  open.dataset.label = 'history'
+  open.title = t('history')
   open.setAttribute('aria-label', open.title)
   open.innerHTML = '<svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5m6 5V4m6 12V8"/></svg>'
   el('.tools').prepend(open)
@@ -13,15 +14,13 @@
   function display(data) {
     const rate = data.total ? Math.round(data.correct / data.total * 100) : 0
     const streak = learning.day(Date.now()) - data.day > 1 ? 0 : data.streak
-    summary.textContent = data.total
-      ? data.total + '문제 중 ' + data.correct + '개 정답 · ' + rate + '% · ' + streak + '일 연속'
-      : '아직 푼 문제가 없어요.'
+    summary.textContent = data.total ? t('stats', { ...data, rate, streak }) : t('empty')
     el('#levels').replaceChildren()
     for (const skill of learning.skills) {
       const area = data.skills[skill]
       if (!area.total) continue
       const label = document.createElement('span')
-      label.textContent = skill + ' ' + learning.levels[area.level] + ' (' + area.correct + '/' + area.total + ')'
+      label.textContent = t(skill) + ' ' + learning.levels[area.level] + ' (' + area.correct + '/' + area.total + ')'
       el('#levels').append(label)
     }
     reset.hidden = !data.total
@@ -34,11 +33,11 @@
         const title = document.createElement('summary')
         const answer = document.createElement('small')
         const info = document.createElement('small')
-        const result = q.correct ? '정답' : q.solved ? '재도전 성공' : '정답 확인'
+        const result = t(q.correct ? 'right' : q.solved ? 'retried' : 'revealed')
         title.textContent = q.sentence
-        answer.textContent = result + ' · 첫 답 ' + q.input + ' · 정답 ' + q.answer
-        info.textContent = [q.skill, learning.levels[q.level], q.mode, new Date(q.time).toLocaleString('ko-KR')].join(' · ')
-        row.append(title, answer, q.reason, info)
+        answer.textContent = t('attempt', { ...q, result })
+        info.textContent = [t(q.skill), learning.levels[q.level], t(q.mode), new Date(q.time).toLocaleString(i18n.lang)].join(' · ')
+        row.append(title, answer, t(q.reason), info)
         list.append(row)
         count++
       }
@@ -47,21 +46,24 @@
     more.onclick()
   }
 
+  document.addEventListener('localechange', async () => {
+    if (dialog.open) display(await learning.read())
+  })
   open.onclick = async () => {
     await pendingSave
     try { display(await learning.read()) }
     catch {
       display(learning.empty())
-      summary.textContent = '학습 기록을 불러오지 못했어요.'
+      summary.textContent = t('readError')
     }
     dialog.showModal()
     dialog.scrollTop = 0
   }
   reset.onclick = async () => {
-    if (!confirm('이 브라우저의 풀이 기록과 누적 통계를 모두 삭제하고 수준을 A2로 초기화할까요?')) return
+    if (!confirm(t('confirm'))) return
     try {
       await learning.reset()
       display(learning.empty())
-    } catch { summary.textContent = '기록을 삭제하지 못했어요.' }
+    } catch { summary.textContent = t('resetError') }
   }
 })()

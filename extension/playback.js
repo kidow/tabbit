@@ -2,7 +2,11 @@ const playback = (() => {
   const synth = window.speechSynthesis
   const button = document.createElement('button')
   button.className = 'replay'
-  button.title = '영어 문장 다시 듣기'
+  button.title = t('replay')
+  document.addEventListener('localechange', () => {
+    button.title = t('replay')
+    button.setAttribute('aria-label', button.title)
+  })
   button.setAttribute('aria-label', button.title)
   button.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg>'
   const notice = document.createElement('small')
@@ -32,7 +36,7 @@ const playback = (() => {
       synth.addEventListener('voiceschanged', play, { once: true })
       waiting = setTimeout(() => {
         synth.removeEventListener('voiceschanged', play)
-        notice.textContent = '기기에 설치된 영어 음성을 확인해 주세요.'
+        say(notice, 'voiceError')
       }, 1500)
       return
     }
@@ -53,7 +57,7 @@ const playback = (() => {
       if (current !== utterance) return
       current = null
       button.classList.remove('playing')
-      if (event.error) notice.textContent = '스피커 버튼을 눌러 다시 시도해 주세요.'
+      if (event.error) say(notice, 'playError')
     }
     synth.speak(utterance)
   }
