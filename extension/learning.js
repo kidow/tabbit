@@ -9,6 +9,24 @@ const learning = (() => {
     skills: Object.fromEntries(skills.map(name => [name, { level: 1, total: 0, correct: 0, sample: [] }]))
   })
 
+  // Format proficiency is separate from CEFR. Evaluate each ten-answer window once.
+  const cutoffs = [[100, 100], [60, 90], [20, 50], [10, 20]]
+  function proficiency(data, skill) {
+    const area = data.skills[skill]
+    if (area.format) return area.format
+    const recent = data.history.filter(q => q.skill === skill).slice(0, 10)
+    const hits = recent.filter(q => q.correct).length
+    // Existing 0.3 users already practiced free recall.
+    const stage = recent.length < 10 || hits < 6 ? 0 : hits >= 8 ? 3 : 2
+    return { stage, scores: [], ease: false }
+  }
+
+  function questionFormat(data, skill, roll = Math.random()) {
+    const { stage, ease } = proficiency(data, skill)
+    const [choice, guided] = cutoffs[ease ? Math.max(0, stage - 1) : stage]
+    return roll * 100 < choice ? 'choice' : roll * 100 < guided ? 'guided' : 'direct'
+  }
+
   function day(time) {
     const date = new Date(time)
     return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
@@ -35,6 +53,15 @@ const learning = (() => {
   function update(data, result) {
     const { skill, level, correct, time } = result
     const area = data.skills[skill]
+    const format = area.format = proficiency(data, skill)
+    format.ease = false
+    format.scores.push((correct ? 1 : result.solved ? 0.25 : 0) * (result.hintUsed ? 0.5 : 1))
+    if (format.scores.length === 10) {
+      const score = format.scores.reduce((sum, value) => sum + value, 0)
+      if (score >= 8) format.stage = Math.min(3, format.stage + 1)
+      else if (score < 6) format.stage = Math.max(0, format.stage - 1)
+      format.scores = []
+    }
     data.total++
     data.correct += Number(correct)
     area.total++
@@ -52,7 +79,10 @@ const learning = (() => {
     const size = data.total <= 10 ? 2 : 8
     if (area.sample.length < size) return
     const rate = area.sample.filter(Boolean).length / area.sample.length
-    if (rate > 0.85 && area.level < 5) area.level++
+    if (rate > 0.85 && area.level < 5) {
+      area.level++
+      format.ease = true
+    }
     if (rate < 0.75 && area.level > 0) area.level--
     area.sample = []
   }
@@ -104,5 +134,5 @@ const learning = (() => {
       localStorage.removeItem('tabbit.last')
     })
   }
-  return { read, save, reset, empty, plan, update, day, skills, levels }
+  return { read, save, reset, empty, plan, questionFormat, update, day, skills, levels }
 })()

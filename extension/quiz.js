@@ -155,7 +155,12 @@ async function showQuestion(download = false) {
     localStorage.setItem('tabbit.previous', question[1])
     statusLine.textContent = ''
   }
-  renderQuestion(question || savedQuestion())
+  question ||= savedQuestion()
+  await pendingSave
+  const data = await learning.read().catch(() => learning.empty())
+  const meta = question[7]
+  meta.format = learning.questionFormat(data, meta.skill)
+  renderQuestion(question)
 }
 
 async function requestQuestion(download) {
@@ -208,8 +213,15 @@ async function requestQuestion(download) {
 
 function renderQuestion(question) {
   el('h1').hidden = false
-  const [type, sentence, , answer, meaning, reason, source, meta] = question
+  const [type, sentence, options, answer, meaning, reason, source, meta] = question
   let firstInput = ''
+  const choice = meta.format === 'choice'
+  const guided = meta.format === 'guided'
+  const choices = el('#choices')
+  choices.replaceChildren()
+  choices.hidden = !choice
+  el('#actions').hidden = choice
+  const mask = answer.split(' ').map(w => w[0] + '＿'.repeat(w.length - 1)).join(' ')
   const [start, end] = sentence.split('___')
   let translation = meaning
   el('#type').hidden = !source
@@ -226,8 +238,29 @@ function renderQuestion(question) {
   const clue = el('#clue')
   const hint = el('#hint')
   const notice = el('#notice')
+  hint.hidden = guided && answer.length <= 2
   hint.disabled = skip.disabled = solve.hidden = entry.readOnly = false
   entry.value = ''
+  entry.readOnly = choice
+  entry.tabIndex = choice ? -1 : 0
+  entry.placeholder = guided ? mask.replaceAll('＿', '·') : ''
+  if (choice) {
+    for (const word of curriculum.choices(answer, options)) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.lang = 'en'
+      button.textContent = word
+      button.onclick = () => {
+        entry.value = word
+        solve.requestSubmit()
+        if (!solve.hidden) {
+          button.disabled = true
+          choices.querySelector('button:enabled')?.focus({ preventScroll: true })
+        }
+      }
+      choices.append(button)
+    }
+  }
   entry.removeAttribute('aria-invalid')
   entry.style.setProperty('--width', Math.max(3.35, answer.length * 0.58 + 0.5) + 'em')
   notice.replaceChildren()
@@ -235,10 +268,12 @@ function renderQuestion(question) {
   refreshQuestion = async () => {
     if (!hint.disabled) {
       const topic = meta.clue
-      clue.textContent = topic
-        ? t(topic.verb ? 'form' : 'letters', { topic: t(topic.topic), first: answer[0], count: answer.length })
-        : t(type) + ' · ' + t(answer.includes(' ') ? 'two' : 'one')
-      if (meta.base) {
+      const label = topic ? t(topic.topic) : t(type)
+      clue.textContent = choice ? t('chooseWord', { topic: label })
+        : topic?.verb ? t('form', { topic: label })
+        : topic ? t(guided ? 'letters' : 'wordLength', { topic: label, first: answer[0], count: answer.length })
+        : label + ' · ' + t(answer.includes(' ') ? 'two' : 'one')
+      if (meta.base && !choice) {
         const base = document.createElement('b')
         base.textContent = meta.base
         clue.prepend(base, ' · ')
@@ -254,8 +289,7 @@ function renderQuestion(question) {
   }
   refreshQuestion()
   hint.onclick = () => {
-    const masked = answer.split(' ').map(w => w[0] + '＿'.repeat(w.length - 1))
-    say(clue, 'masked', { mask: masked.join(' '), count: answer.replaceAll(' ', '').length })
+    say(clue, 'masked', { mask: guided ? answer.slice(0, 2) + '＿'.repeat(Math.max(0, answer.length - 2)) : mask, count: answer.replaceAll(' ', '').length })
     hint.disabled = true
     entry.focus()
   }
@@ -268,6 +302,7 @@ function renderQuestion(question) {
     if (solve.hidden) return
     pendingSave = learning.save({
       skill: meta.skill, level: meta.level, mode: meta.mode, frame: meta.frame,
+      format: meta.format, hintUsed: hint.disabled,
       sentence, answer, reason, input: firstInput, correct: firstInput.toLowerCase() === answer.toLowerCase(),
       solved: correct, time: Date.now()
     }).catch(() => { say(statusLine, 'saveError') })
@@ -290,21 +325,21 @@ function renderQuestion(question) {
     if (input && !firstInput) firstInput = input
     const value = input.toLowerCase()
     if (value === answer.toLowerCase()) return finish(true)
-    entry.focus()
+    if (!choice) entry.focus()
     if (!value) {
       say(notice, 'typeFirst')
       return
     }
     document.body.classList.add('incorrect')
     entry.setAttribute('aria-invalid', 'true')
-    entry.select()
+    if (!choice) entry.select()
     const reveal = document.createElement('button')
     reveal.id = 'reveal'
     reveal.type = 'button'
     say(reveal, 'reveal')
     reveal.onclick = () => finish(false)
     const message = document.createElement('span')
-    say(message, 'wrong')
+    say(message, choice ? 'wrongChoice' : 'wrong')
     notice.replaceChildren(message, reveal)
     say(el('#checkText'), 'again')
   }
@@ -315,9 +350,10 @@ function renderQuestion(question) {
 
 let focusPending = false
 function focusQuestion() {
-  if (!focusPending || document.hidden || solve.hidden || entry.readOnly || el('dialog[open]')) return
-  entry.focus({ preventScroll: true })
-  if (document.hasFocus() && document.activeElement === entry) focusPending = false
+  if (!focusPending || document.hidden || solve.hidden || el('dialog[open]')) return
+  const target = entry.readOnly ? el('#choices button:enabled') : entry
+  target?.focus({ preventScroll: true })
+  if (document.hasFocus() && document.activeElement === target) focusPending = false
 }
 
 window.addEventListener('focus', focusQuestion)

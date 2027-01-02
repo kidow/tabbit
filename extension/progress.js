@@ -36,7 +36,7 @@
         const result = t(q.correct ? 'right' : q.solved ? 'retried' : 'revealed')
         title.textContent = q.sentence
         answer.textContent = t('attempt', { ...q, result })
-        info.textContent = [t(q.skill), learning.levels[q.level], t(q.mode), new Date(q.time).toLocaleString(i18n.lang)].join(' · ')
+        info.textContent = [t(q.skill), learning.levels[q.level], t(q.mode), t(q.format || 'direct'), new Date(q.time).toLocaleString(i18n.lang)].join(' · ')
         row.append(title, answer, t(q.reason), info)
         list.append(row)
         count++

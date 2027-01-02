@@ -88,6 +88,60 @@ test('local extension storage survives a new tab and resets only this profile', 
   assert.equal((await other.read()).total, 1)
 })
 
+test('formats advance and regress independently with the proposed probabilities', () => {
+  const data = learning.empty()
+  function batch(hits, extra = {}) {
+    for (let i = 0; i < 10; i++) {
+      learning.update(data, { skill: 'tense', level: 5, correct: i < hits, time: Date.now(), ...extra })
+    }
+  }
+  function rates(expected) {
+    const counts = { choice: 0, guided: 0, direct: 0 }
+    for (let i = 0; i < 100; i++) counts[learning.questionFormat(data, 'tense', (i + 0.5) / 100)]++
+    assert.deepEqual(Object.values(counts), expected)
+    assert.equal(learning.questionFormat(data, 'modal', 0.99), 'choice')
+  }
+  rates([100, 0, 0])
+  batch(8)
+  rates([60, 30, 10])
+  batch(6)
+  rates([60, 30, 10])
+  batch(10)
+  rates([20, 30, 50])
+  batch(10)
+  rates([10, 10, 80])
+  batch(5)
+  rates([20, 30, 50])
+  batch(10, { hintUsed: true })
+  rates([60, 30, 10])
+  batch(0, { solved: true })
+  rates([100, 0, 0])
+})
+
+test('legacy history seeds the matching skill and a CEFR increase eases one question', () => {
+  const data = learning.empty()
+  data.total = 10
+  data.history = Array.from({ length: 10 }, () => ({ skill: 'tense', correct: true }))
+  assert.equal(learning.questionFormat(data, 'tense', 0.3), 'direct')
+  assert.equal(learning.questionFormat(data, 'relative', 0.3), 'choice')
+  for (let i = 0; i < 8; i++) record(data, { skill: 'tense', level: 1 }, true)
+  assert.equal(data.skills.tense.level, 2)
+  assert.equal(learning.questionFormat(data, 'tense', 0.3), 'guided')
+  record(data, { skill: 'tense', level: 2 }, true)
+  assert.equal(learning.questionFormat(data, 'tense', 0.3), 'direct')
+})
+
+test('every generated answer has exactly two distinct distractors', () => {
+  const source = fs.readFileSync(__dirname + '/../extension/curriculum.js', 'utf8')
+  const templates = source.split('\n').filter(line => line.trim().startsWith("['")).join('\n')
+  for (const [, answer] of templates.matchAll(/\[([a-z]+)\]/g)) {
+    const choices = curriculum.choices(answer)
+    assert.equal(choices.length, 3)
+    assert.equal(new Set(choices).size, 3)
+    assert.ok(choices.includes(answer))
+  }
+})
+
 test('every level and skill has a fillable single answer', () => {
   for (const skill of learning.skills) for (let level = 0; level < 6; level++) {
     const q = curriculum.frame({ skill, level }, [])

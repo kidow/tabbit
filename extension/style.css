@@ -185,7 +185,12 @@ body[data-localizing]{visibility:hidden}
 #languages button:hover{background:#f4f2fa}
 #languages button[aria-pressed=true]{color:var(--p);font-weight:650}
 #languages button[aria-pressed=true]::after{content:"✓"}
-html:lang(en) nav button:first-child{width:161px}
+#choices{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:24px auto 0}
+#choices button{min-width:120px;padding:12px 22px;font-weight:650;background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px var(--line)}
+#choices button:hover:enabled{background:#f1ecff;color:var(--p);border-color:var(--p)}
+#choices button:disabled{background:#fff0ec;color:var(--error);text-decoration:line-through}
+#entry::placeholder{color:var(--p);opacity:.75}
+@media(max-width:500px){#choices{flex-direction:column;width:min(76vw,300px)}}
 @media(max-width:355px){html:lang(en) #check,html:lang(en) #hint{padding-inline:12px;font-size:15px}}
 @media(max-width:820px){header{grid-template-columns:auto 1fr;row-gap:18px}nav{grid-column:1/-1;grid-row:2;justify-self:center}}
 @media(max-width:410px){header{padding-inline:10px}.tools{gap:4px}.tools button{width:32px;height:32px}.brand svg{width:30px}b.brand{font-size:21px}}

@@ -1,6 +1,12 @@
 const messagesKO = {
   "language": "언어",
-  "quiz": "직접 입력",
+  "quiz": "퀴즈",
+  "chooseWord": "{topic} · 알맞은 답을 고르세요.",
+  "wrongChoice": "다른 보기를 골라 보세요.",
+  "choice": "3지선다",
+  "guided": "첫 글자 힌트",
+  "wordLength": "{topic} · {count}글자",
+  "direct": "직접 입력",
   "speak": "말하기",
   "mute": "소리 끄기",
   "unmute": "소리 켜기",

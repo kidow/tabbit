@@ -96,5 +96,27 @@ const curriculum = (() => {
       answer, reason, clue, base: verb ? bases[answer] || answer : null,
       frame: alternate ? id + ':2' : id }
   }
-  return { frame }
+  // Keep distractors tied to the tested construction, not to generated prose.
+  const distractors = {
+    plays: 'play playing', eats: 'eat eating', writing: 'write writes', making: 'make makes',
+    chosen: 'choose choosing', written: 'write writing', taken: 'take taking', made: 'make making',
+    built: 'build building', eaten: 'eat eating', bought: 'buy buying', brought: 'bring bringing',
+    play: 'plays playing', make: 'makes making', take: 'takes taking', bring: 'brings bringing',
+    choose: 'chooses choosing', buy: 'buys buying',
+    water: 'weather waiter', breakfast: 'breakthrough bedroom', borrow: 'borrows borrowing', lend: 'lends lending',
+    meet: 'do arrive', weigh: 'weight wait', cast: 'throw put', raise: 'rise grow',
+    address: 'arrive reply', light: 'lamp bright',
+    at: 'in on', on: 'at in', in: 'on at', to: 'on at', with: 'at of', for: 'at by', of: 'to at',
+    who: 'whose whom', where: 'whose whom', when: 'whose whom', whose: 'whom where',
+    whom: 'who whose', which: 'whose whom', that: 'whose whom', why: 'whose whom'
+  }
+  function choices(answer, options) {
+    const items = options ? [...options] : [answer, ...distractors[answer].split(' ')]
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[items[i], items[j]] = [items[j], items[i]]
+    }
+    return items
+  }
+  return { frame, choices }
 })()

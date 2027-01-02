@@ -1,6 +1,12 @@
 const messagesEN = {
   "language": "Language",
-  "quiz": "Fill in the blank",
+  "quiz": "Quiz",
+  "chooseWord": "{topic} · Choose the missing word",
+  "wrongChoice": "Try another option.",
+  "choice": "Multiple choice",
+  "guided": "First-letter hint",
+  "wordLength": "{topic} · {count} letters",
+  "direct": "Typed answer",
   "speak": "Speak",
   "mute": "Mute",
   "unmute": "Unmute",
