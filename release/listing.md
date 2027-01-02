@@ -1,22 +1,56 @@
 # Tabbit 스토어 등록안
 
-스토어 등록 기본 언어는 한국어, 카테고리는 교육, 배포 범위는 일부 공개입니다. 링크를 받은 누구나 설치할 수 있습니다.
+기본 언어는 영어이며 한국어 등록정보도 제공합니다. 카테고리는 교육, 배포 범위는 미등록입니다. 링크를 받은 누구나 설치할 수 있습니다.
 
-## 상세 설명
+## 상세 설명 (영어)
 
-새 탭에서 영어, 일본어, 스페인어, 독일어 또는 프랑스어를 연습해 보세요. 답을 고르지 않아도 평소처럼 주소창을 사용할 수 있어요.
+Practice a language when you open a new Chrome tab. Choose English, Japanese, Spanish, German or French, then try a flashcard or a quick quiz. In a hurry? Use the address bar as usual and skip the question.
 
-- 지원 기기에서는 새 탭을 열거나 다음 문제로 넘어갈 때 Gemini Nano가 빈칸 문제를 만들어요. AI 문제를 생성할 수 없을 때도 내장 퀴즈를 풀 수 있어요.
-- 일본어는 히라가나, 가타카나, 단어 읽기 중에서 시작해요. 글자 카드와 듣기, 로마자 입력으로 연습하고 진도표에서 복습할 글자를 확인하세요. 문자와 단어 연습은 모델 없이도 가능하고, 문장 단계에서는 Gemini Nano가 학습 표현에 맞춰 문맥을 만들어요.
-- 스페인어는 인사부터 일상 대화까지 12단원으로 구성돼요. 표현 카드로 익히고 뜻 고르기, 듣기, 대화 응답, 힌트 입력, 직접 입력으로 연습하세요. 특수문자 버튼으로 강세 부호와 ñ를 입력할 수 있어요. 대화 문제에서는 Gemini Nano가 짧은 문맥을 더해요.
-- 독일어는 인사와 자기소개부터 약속과 초대까지 12단원으로 구성돼요. 명사는 관사와 복수형을 함께 익히고, 4격과 어순, 분리동사를 연습하세요. 진도표에서 틀린 문제를 다시 풀 수 있어요.
-- 프랑스어는 12단원에서 인사부터 일상 대화까지 익혀요. 비슷한 발음을 비교하고 연음이 일어나는 위치를 확인하세요. 진도표에서 관사, 악센트, 동사 변화와 어순도 따로 연습할 수 있어요.
-- 첫 답을 바탕으로 영역별 난이도를 조절하고 취약한 개념을 다시 연습해요. 학습 기록에서 이 브라우저의 누적 정답률과 최근 풀이를 확인하거나 삭제할 수 있어요.
-- 영역별 숙련도에 따라 보기에서 답을 고르거나 첫 글자 힌트를 보고 입력하거나 직접 입력해요. 채점하면 완성된 문장과 선택한 언어의 해설을 확인할 수 있어요.
-- 채점 후 예문이 자동으로 재생돼요. 스피커 버튼으로 다시 들을 수 있어요.
-- 영어 말하기에서는 영어 상황 설명이나 한국어 문장을 보고 영어로 말한 뒤 인식 결과, 문법 교정 제안, 예시 답안을 비교해 보세요.
+What would you like to learn?
 
-이 확장 프로그램은 Chrome 새 탭을 영어·일본어·스페인어·독일어·프랑스어 학습 화면으로 바꿉니다. 발음 재생에는 기기에 설치된 학습 언어의 음성이 필요합니다. 말하기는 Chrome의 Gemini Nano 음성 입력을 지원하는 기기에서만 사용할 수 있으며 초기 모델 다운로드와 마이크 허용이 필요할 수 있습니다. 음성 인식과 교정 결과에는 오류가 있을 수 있습니다.
+• English — Choose the missing word or type it yourself. As you improve in each skill, you’ll see fewer hints. In speaking practice, compare a transcript of your answer with grammar suggestions and a sample response.
+• Japanese — Start with hiragana, katakana or short words. Study a character, listen to its pronunciation and type the sound in romaji.
+• Spanish — Practice greetings, ordering food and asking for directions across 12 units. Use the on-screen keys to enter ñ and accented vowels.
+• German — Learn nouns with their articles and plurals on illustrated cards. Work through 12 units and revisit the accusative case, word order and separable verbs.
+• French — Listen to tu and tout side by side, then hear how the words in les amis link together. Practice articles, accents, verb forms and word order across 12 units.
+
+Pick up where you left off
+
+• Switch languages without losing your place. Each language has its own progress and answer history. Review recent questions, first-try accuracy and your practice streak.
+• Use the interface in English or Korean. Follow your system theme or choose light or dark mode.
+
+How it works on your device
+
+On supported devices, Chrome’s built-in Gemini Nano generates English questions and adds context to selected dialogues in other languages. Built-in flashcards and quizzes are available even when the model isn’t.
+
+Audio playback uses voices installed on your device. English speaking practice requires microphone access and a device that supports Gemini Nano audio input. You may need to download the model before first use. AI-generated text, transcripts and corrections can contain mistakes.
+
+No sign-in is required. Your practice history stays in your Chrome profile, and you can clear it for each language from the history menu.
+
+## 상세 설명 (한국어)
+
+Chrome 새 탭을 열 때마다 외국어를 조금씩 연습해 보세요. Tabbit에서 영어, 일본어, 스페인어, 독일어, 프랑스어 중 하나를 고르면 카드와 퀴즈로 바로 시작할 수 있어요. 바쁠 때는 문제를 풀지 않고 평소처럼 주소창을 사용하세요.
+
+어떤 언어를 배우고 싶으세요?
+
+• 영어 — 문장에 어울리는 단어를 고르거나 빈칸에 직접 입력하세요. 실력이 늘면 영역별로 첫 글자 힌트가 줄어들어요. 말하기 연습에서는 내가 말한 내용과 문법 교정 제안, 예시 답안을 비교할 수 있어요.
+• 일본어 — 히라가나, 가타카나, 단어 읽기 중에서 시작하세요. 글자 카드를 보고 발음을 들은 다음 로마자로 답해 보세요.
+• 스페인어 — 인사부터 주문과 길 찾기까지 12단원에서 일상 표현을 익히세요. 화면의 글자 버튼으로 ñ와 강세 부호가 있는 모음을 입력할 수 있어요.
+• 독일어 — 그림 카드로 명사와 관사, 복수형을 함께 외우세요. 12단원에서 4격, 어순, 분리동사를 익히고 헷갈린 문제를 다시 풀어 보세요.
+• 프랑스어 — tu와 tout를 번갈아 듣고, les amis에서 어떤 소리가 이어지는지 확인하세요. 12단원에서 관사, 악센트, 동사 변화와 어순을 연습할 수 있어요.
+
+내 속도에 맞춰 이어서 학습하세요
+
+• 학습 언어를 바꿔도 각 언어의 진도와 풀이 기록은 따로 남아요. 최근에 푼 문제와 첫 시도 정답률, 연속 학습 일수를 확인해 보세요.
+• 화면 언어는 한국어와 영어 중에서 고를 수 있어요. 테마는 시스템 설정을 따르거나 라이트 또는 다크 모드로 정할 수 있어요.
+
+기기에서 작동하는 기능
+
+지원 기기에서는 Chrome의 Gemini Nano가 영어 문제를 만들고 다른 언어의 일부 대화에 상황을 덧붙여요. 모델을 사용할 수 없을 때도 내장 카드와 퀴즈로 학습할 수 있어요.
+
+발음 재생에는 기기에 설치된 해당 언어의 음성이 필요해요. 영어 말하기에는 Gemini Nano 음성 입력을 지원하는 기기와 마이크 권한이 필요하며, 처음 사용할 때 모델 다운로드가 필요할 수 있어요. AI가 만든 문장이나 음성 인식, 교정 결과에는 오류가 있을 수 있어요.
+
+로그인 없이 사용할 수 있어요. 학습 기록은 현재 Chrome 프로필에 저장되며 학습 기록 메뉴에서 언어별로 삭제할 수 있어요.
 
 ## 단일 목적
 
