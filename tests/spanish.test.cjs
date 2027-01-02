@@ -8,7 +8,7 @@ const context = vm.createContext({
   navigator:{locks:{request:(_,run)=>run()}},
   localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)}
 })
-for (const file of ['locales/en','locales/ko','learning','curriculum','spanish']) {
+for (const file of ['locales/en','locales/ko','learning','curriculum','course','spanish']) {
   vm.runInContext(fs.readFileSync(__dirname+'/../extension/'+file+'.js','utf8'),context)
 }
 const {spanish:es, learning, createLearning, messagesEN, messagesKO} =

@@ -18,7 +18,7 @@ const i18n = (() => {
   const storage = globalThis.chrome?.storage
   const studyKey = 'tabbit.study'
   const stored = localStorage.getItem(studyKey)
-  let study = ['en', 'ko', 'ja', 'es'].includes(stored) ? stored : null
+  let study = ['en', 'ko', 'ja', 'es', 'de'].includes(stored) ? stored : null
   let lang = 'en'
   function choose(value) {
     localStorage.setItem(studyKey, value)
@@ -65,6 +65,7 @@ const i18n = (() => {
       <button data-study="ko"><span class="tile ko">가</span><span data-msg="koName"></span></button>
       <button data-study="ja"><span class="tile ja">あ</span><span data-msg="jaName"></span></button>
       <button data-study="es"><span class="tile es">Ñ</span><span data-msg="esName"></span></button>
+      <button data-study="de"><span class="tile de">Ä</span><span data-msg="deName"></span></button>
       <hr><h3 data-msg="uiLabel"></h3>
       <button lang="en">English</button><button lang="ko">한국어</button>
       <hr><label class="appearance"><span data-msg="appearance"></span>
@@ -143,8 +144,9 @@ const i18n = (() => {
     document.body.classList.toggle('onboarding', !study)
     document.body.classList.toggle('korean', study === 'ko')
     document.body.classList.toggle('japanese', study === 'ja')
-    document.body.classList.toggle('spanish', study === 'es')
-    if (study === 'es') document.querySelector('#speak').hidden = true
+    document.body.classList.toggle('spanish', study === 'es' || study === 'de')
+    document.body.classList.toggle('german', study === 'de')
+    if (study === 'es' || study === 'de') document.querySelector('#speak').hidden = true
     if (study === 'ko' || study === 'ja') {
       document.querySelector('#speak').hidden = true
       const entry = document.querySelector('#entry')

@@ -46,7 +46,7 @@ const enable = el('#enable')
 const studyingKorean = i18n.study === 'ko'
 const studyingJapanese = i18n.study === 'ja'
 const asianCourse = studyingJapanese ? japaneseCourse : studyingKorean ? koreanCourse : null
-const config = i18n.study === 'es' ? { expectedOutputs: [{ type: 'text', languages: ['es'] }] }
+const config = ['es','de'].includes(i18n.study) ? { expectedOutputs: [{ type: 'text', languages: [i18n.study] }] }
   : studyingJapanese ? { expectedOutputs: [{ type: 'text', languages: ['ja'] }] }
   : studyingKorean ? { expectedInputs: [{ type: 'text' }], expectedOutputs: [{ type: 'text' }] } : { expectedOutputs: [{ type: 'text', languages: ['en'] }] }
 const responseConstraint = {
@@ -406,7 +406,8 @@ document.addEventListener('keydown', event => {
 })
 document.addEventListener('DOMContentLoaded', async () => {
   await i18n.init()
-  if (i18n.study === 'es') await spanish.init()
+  if (i18n.study === 'de') await createCourseView(german).init()
+  else if (i18n.study === 'es') await createCourseView(spanish).init()
   else if (studyingJapanese) await kana.init()
   else if (i18n.study) showQuestion()
 })
