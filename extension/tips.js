@@ -32,12 +32,49 @@ const facts = [
 ]
 
 let remainingTips = []
-function showLoadingTip() {
-  if (!remainingTips.length) remainingTips = facts.slice()
+let lastTip
+let tipTimer
+let tipAnimation
+const tipText = document.createElement('span')
+document.getElementById('fact').append(tipText)
+
+function changeTip() {
+  if (!remainingTips.length) remainingTips = facts.filter(item => item !== lastTip)
   const index = Math.floor(Math.random() * remainingTips.length)
-  const [[source, text]] = remainingTips.splice(index, 1)
+  lastTip = remainingTips.splice(index, 1)[0]
+  const [source, text] = lastTip
   // Only the bundled, reviewed text contains markup.
-  document.getElementById('fact').innerHTML = text
+  tipText.innerHTML = text.replace(/<\/b>(?=\S)/g, '</b> ')
   document.getElementById('source').href = bc + sources[source]
+}
+
+function rotateTip() {
+  if (document.hidden) return
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return changeTip()
+  const center = { opacity: 1, transform: 'translateX(0)' }
+  tipAnimation = tipText.animate([center, { opacity: 0, transform: 'translateX(-28%)' }],
+    { duration: 230, easing: 'ease-in', fill: 'forwards' })
+  tipAnimation.onfinish = () => {
+    changeTip()
+    tipAnimation.cancel()
+    tipAnimation = tipText.animate([{ opacity: 0, transform: 'translateX(28%)' }, center],
+      { duration: 350, easing: 'cubic-bezier(.2,.75,.25,1)' })
+  }
+}
+
+function stopLoadingTip() {
+  clearInterval(tipTimer)
+  if (tipAnimation) {
+    tipAnimation.onfinish = null
+    tipAnimation.cancel()
+    tipAnimation = null
+  }
+  document.body.classList.remove('loading')
+}
+
+function showLoadingTip() {
+  stopLoadingTip()
+  changeTip()
   document.body.classList.add('loading')
+  tipTimer = setInterval(rotateTip, 3000)
 }

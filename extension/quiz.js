@@ -141,7 +141,7 @@ async function showQuestion(download = false) {
   try {
     question = await requestQuestion(download)
   } finally {
-    document.body.classList.remove('loading')
+    stopLoadingTip()
   }
   if (question) {
     localStorage.setItem('tabbit.previous', question[1])
@@ -166,7 +166,7 @@ async function requestQuestion(download) {
     } else {
       if (state === 'downloading' || download) {
         phase = 'download'
-        document.body.classList.remove('loading')
+        stopLoadingTip()
         statusLine.textContent = 'Gemini Nano 다운로드 중…'
         model = await timed(300000, 'Gemini Nano 다운로드가 5분을 넘겼어요.',
           signal => LanguageModel.create({ ...config, signal }))
