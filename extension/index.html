@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabbit · 영어 퀴즈</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="playback.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="연습 방식">
+      <a href="index.html" aria-current="page">객관식</a>
+      <a href="speak.html">말하기</a>
+    </nav>
+    <h1 lang="en" tabindex="-1"><span id="start"></span><u id="gap"></u><span id="end"></span></h1>
+    <p id="meaning"></p>
+    <div class="choices" id="choices" lang="en" role="group" aria-label="답 선택"></div>
+    <div aria-live="polite">
+      <section id="feedback" hidden>
+        <strong></strong>
+        <p id="reason"></p>
+        <footer>
+          <small id="type"></small>
+          <button class="primary" id="next">다음 문제 →</button>
+        </footer>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

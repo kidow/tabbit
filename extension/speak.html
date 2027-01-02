@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tabbit · 말하기</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="playback.js" defer></script>
+  <script src="speak.js" defer></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="연습 방식">
+      <a href="index.html">객관식</a>
+      <a href="speak.html" aria-current="page">말하기</a>
+    </nav>
+    <h1 class="kr"></h1>
+    <p role="status"></p>
+    <canvas width="400" height="88" hidden aria-hidden="true"></canvas>
+    <section hidden aria-live="polite">
+      <div class="result" lang="en" id="heard"></div>
+      <p id="suggestion"></p>
+      <p class="example">예시 답안 · <span id="example" lang="en"></span></p>
+      <small>음성 인식 중 표현이 달라질 수 있어요.</small>
+    </section>
+    <footer>
+      <button id="record" class="primary" disabled>말하기</button>
+      <button id="skip">다음 문제 →</button>
+    </footer>
+    <p><small>녹음은 최대 12초이며 이 기기에서만 분석해요. 녹음과 인식 결과는 파일로 저장하거나 서버로 전송하지 않아요.</small></p>
+  </main>
+</body>
+</html>
