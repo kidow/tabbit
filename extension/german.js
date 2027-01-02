@@ -26,8 +26,6 @@ const german = (() => {
     { cards: [["Ich kann nicht kommen.","deGloss33","","kommen"],["Ich muss arbeiten.","deGloss34","","arbeiten"],["Ja, gern!","deGloss35","","gern"]],
       dialogues: [["Kommst du zur Party?","Leider kann ich nicht kommen."],["Warum kommst du nicht?","Ich muss arbeiten."],["Kommst du mit?","Ja, gern!"]] }
   ]
-  const icons=['<path fill="#81be83" d="M60 33Q60 7 90 12Q84 34 60 33Z"/><path d="M57 46Q59 28 48 18" fill="none"/><path fill="#ff866c" d="M57 40C15 18 5 71 32 99Q41 109 57 102Q77 111 86 96C110 60 94 20 57 40Z"/><path d="M30 63q0-10 8-12" stroke="#ffddd0" stroke-width="7" fill="none"/>','<path d="M60 54V96M36 98H84M82 56V76"/><path fill="#ffbc6b" d="M37 19H83L103 62H17Z"/><circle cx="82" cy="79" r="4" fill="#ffbc6b"/>','<rect x="23" y="14" width="74" height="92" rx="10" fill="#8362df"/><path fill="white" d="M97 86H34a10 10 0 0 0 0 20h63Z"/><path fill="#ffb45c" d="M65 15V53L74 44L83 53V15Z"/>']
-  const art=n=>'<svg class="apple" viewBox="0 0 120 120" stroke="#392b60" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+icons[n]+'</svg>'
   const genders = ['deMasc','deFem','deNeut']
   const plurals = ['die Äpfel','die Lampen','die Bücher']
   const distractors = [
@@ -124,5 +122,5 @@ const german = (() => {
     if (!names.includes(scene?.name) || !actions.includes(scene?.action)) throw new QuizError('format')
     return scene.name+' '+scene.action+'. '+line
   }
-  return {units, exercise, generate, compare, art, genders, plurals}
+  return {units, exercise, generate, compare, art:nounArt, genders, plurals}
 })()

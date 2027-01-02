@@ -1,6 +1,34 @@
 #cards{width:min(100%,980px);flex-wrap:wrap}
 #cards .de,#languages .de{background:#dfecff;color:#254e99}
-@media(min-width:601px) and (max-width:810px){#cards button{flex:0 0 42%}}
+#cards .fr,#languages .fr{background:#ffe4e6;color:#962d46}
+@media(min-width:601px) and (max-width:810px){#cards button{flex:0 0 29%}}
+@media(max-width:600px){#cards [data-study=fr]{grid-column:1/-1;justify-self:center;width:49%}}
+.french #spanish .box span{font-size:30px}
+.french #spanish .hero{font-size:clamp(30px,4.6vw,58px);overflow-wrap:anywhere;text-wrap:balance}
+.french #spanish .choices button{height:auto;min-height:58px;padding:9px}
+.french #spanish .deck .sound{display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px;font-weight:650;margin:10px 0 17px}
+.french #spanish .deck #bunny{width:151px}
+.french #spanish .compare{display:flex;margin:10px auto 17px}
+.french #spanish .compare>button{flex-direction:column;gap:6px;width:50%;padding:3px}
+.french #spanish .compare>button+button{border-left:1px solid var(--line)}
+.french #spanish .compare .hero{font-size:clamp(37px,6vw,60px);margin:0}
+.french #spanish .compare small,.french #spanish .ipa{font:500 19px/1.3 system-ui;color:var(--gray)}
+.french #spanish .compare .audio{display:grid;place-items:center;margin-top:5px}
+.french #spanish .bridge{position:relative;color:var(--p)}
+.french #spanish .bridge svg{position:absolute;left:0;width:100%;height:.35em;bottom:-.15em;overflow:visible}
+.french #spanish .ipa{margin-top:17px}
+.french #spanish .slot{min-width:2em;padding:0 .35em;width:auto}
+.french #spanish .bank button{min-width:0;padding:9px 12px}
+.french #spanish .focus{margin-bottom:24px}
+.french:has(.compare,.bridge,.listen) #bunny .speech{display:inline}
+.french:has(.compare,.bridge,.listen) #bunny .quiz{display:none}
+@media(max-width:600px){
+  .french #spanish .box span{font-size:24px}
+  .french #spanish .deck .sound{font-size:17px}
+  .french #spanish .keys button{width:12vw}
+  .french #spanish .actions{flex-wrap:wrap}
+  .french #spanish .slotline{font-size:20px}
+}
 .german #spanish .box span{font-size:22px}
 .german #spanish .hero{font-size:clamp(31px,4.4vw,60px)}
 .german #spanish .deck .hero{font-size:clamp(32px,4.3vw,56px)}

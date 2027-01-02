@@ -1,14 +1,14 @@
 // All tabs of this extension share a profile. Serialize read-modify-write operations.
-function createLearning(korean = false, japanese = false, spanish = false, german = false) {
+function createLearning(korean = false, japanese = false, spanish = false, german = false, french = false) {
   const englishKey = 'tabbit.learning.v1'
-  const key = german ? 'tabbit.learning.de.v1' : spanish ? 'tabbit.learning.es.v1' : japanese ? 'tabbit.learning.ja.v1' : korean ? 'tabbit.learning.ko.v1' : englishKey
+  const key = french ? 'tabbit.learning.fr.v1' : german ? 'tabbit.learning.de.v1' : spanish ? 'tabbit.learning.es.v1' : japanese ? 'tabbit.learning.ja.v1' : korean ? 'tabbit.learning.ko.v1' : englishKey
   const streakKey = 'tabbit.streak'
-  const skills = german ? ['deMeaning','deListening','deDialogue','deSpelling','deGender','dePlural','deCase','deOrder','deVerb'] : spanish ? ['esMeaning', 'esListening', 'esDialogue', 'esSpelling', 'esGrammar'] : japanese ? ['hiragana', 'katakana', 'jaWords', 'jaTalk', 'jaReading', 'jaEveryday', 'jaGrammar'] : korean ? ['hangul', 'vocabulary', 'particles', 'conjugation', 'order', 'links', 'honorifics', 'everyday'] : ['tense', 'vocabulary', 'preposition', 'modal', 'relative']
-  const levels = korean || japanese || spanish || german ? ['1', '2', '3', '4', '5', '6'] : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+  const skills = french ? ['frMeaning','frListening','frDialogue','frSpelling','frSound','frArticle','frVerb','frLiaison','frOrder','frNeg'] : german ? ['deMeaning','deListening','deDialogue','deSpelling','deGender','dePlural','deCase','deOrder','deVerb'] : spanish ? ['esMeaning', 'esListening', 'esDialogue', 'esSpelling', 'esGrammar'] : japanese ? ['hiragana', 'katakana', 'jaWords', 'jaTalk', 'jaReading', 'jaEveryday', 'jaGrammar'] : korean ? ['hangul', 'vocabulary', 'particles', 'conjugation', 'order', 'links', 'honorifics', 'everyday'] : ['tense', 'vocabulary', 'preposition', 'modal', 'relative']
+  const levels = korean || japanese || spanish || german || french ? ['1', '2', '3', '4', '5', '6'] : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
   const storage = globalThis.chrome?.storage?.local
   const empty = () => ({
     total: 0, correct: 0, streak: 0, day: 0, history: [],
-    skills: Object.fromEntries(skills.map(name => [name, { level: korean || japanese || spanish || german ? 0 : 1, total: 0, correct: 0, sample: [] }]))
+    skills: Object.fromEntries(skills.map(name => [name, { level: korean || japanese || spanish || german || french ? 0 : 1, total: 0, correct: 0, sample: [] }]))
   })
 
   async function readKey(name) {
@@ -41,7 +41,7 @@ function createLearning(korean = false, japanese = false, spanish = false, germa
   async function read() {
     // Local file previews have no extension APIs.
     const data = await readKey(key) || empty()
-    const shared = await readKey(streakKey) || ((korean || japanese || spanish || german) && await readKey(englishKey))
+    const shared = await readKey(streakKey) || ((korean || japanese || spanish || german || french) && await readKey(englishKey))
     if (shared) {
       data.day = shared.day
       data.streak = shared.streak
@@ -153,7 +153,7 @@ function createLearning(korean = false, japanese = false, spanish = false, germa
         localStorage.setItem(streakKey, JSON.stringify({ day, streak }))
         localStorage.removeItem(key)
       }
-      if (spanish || german) return
+      if (spanish || german || french) return
       if (japanese) return localStorage.removeItem('tabbit.previous.ja')
       if (korean) return localStorage.removeItem('tabbit.previous.ko')
       localStorage.removeItem('tabbit.previous')
@@ -166,4 +166,5 @@ function createLearning(korean = false, japanese = false, spanish = false, germa
 const learning = createLearning(typeof i18n !== 'undefined' && i18n.study === 'ko',
   typeof i18n !== 'undefined' && i18n.study === 'ja',
   typeof i18n !== 'undefined' && i18n.study === 'es',
-  typeof i18n !== 'undefined' && i18n.study === 'de')
+  typeof i18n !== 'undefined' && i18n.study === 'de',
+  typeof i18n !== 'undefined' && i18n.study === 'fr')

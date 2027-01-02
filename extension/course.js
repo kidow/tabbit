@@ -27,11 +27,18 @@ const courseProgress = (() => {
   return {initial,advance}
 })()
 
-// Shared controller for the Spanish and German decks.
+function nounArt(index) {
+  const icons=['<path fill="#81be83" d="M60 33Q60 7 90 12Q84 34 60 33Z"/><path d="M57 46Q59 28 48 18" fill="none"/><path fill="#ff866c" d="M57 40C15 18 5 71 32 99Q41 109 57 102Q77 111 86 96C110 60 94 20 57 40Z"/><path d="M30 63q0-10 8-12" stroke="#ffddd0" stroke-width="7" fill="none"/>','<path d="M60 54V96M36 98H84M82 56V76"/><path fill="#ffbc6b" d="M37 19H83L103 62H17Z"/><circle cx="82" cy="79" r="4" fill="#ffbc6b"/>','<rect x="23" y="14" width="74" height="92" rx="10" fill="#8362df"/><path fill="white" d="M97 86H34a10 10 0 0 0 0 20h63Z"/><path fill="#ffb45c" d="M65 15V53L74 44L83 53V15Z"/>']
+  return '<svg class="apple" viewBox="0 0 120 120" stroke="#392b60" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+icons[index]+'</svg>'
+}
+
+// Shared controller for three-card lessons.
 function createCourseView(course) {
   const {units,exercise,generate,compare} = course
   const lang = i18n.study
   const de = lang === 'de'
+  const fr = lang === 'fr'
+  const drills = fr ? course.focus : de ? [4,5,6,8,10] : []
   const today = () => learning.day(Date.now())
   const normalize = s => s.normalize('NFC').trim().toLowerCase()
   const {initial,advance} = courseProgress
@@ -80,28 +87,33 @@ function createCourseView(course) {
   }
   function stages() {
     return `<h2>${t(lang+'Title')}</h2><p>${t('esIntro')}</p><div class="row">` +
-      (de?['Aa','der','Uhr']:['¡Hola!','20','¿?']).map((symbol,i)=>`<button class="box" data-stage="${i}" aria-pressed="${selected===i}">
+      (fr?['É','un','Ça']:de?['Aa','der','Uhr']:['¡Hola!','20','¿?']).map((symbol,i)=>`<button class="box" data-stage="${i}" aria-pressed="${selected===i}">
       <span>${symbol}</span><b>${t('esStage'+i)}</b><small>${t(lang+'Desc'+i)}</small></button>`).join('') +
       '</div>'+button('start','jaStart')
   }
   function cards() {
     const {unit,card} = state
     const [text,gloss,pron] = units[unit].cards[card]
-    const noun = de && unit===4
+    const noun = (de || fr) && unit===4
     const dots = [0,1,2].map(i=>`<button aria-label="${t('esCard')} ${i+1}" class="${i===card?'on':''}" data-card="${i}"></button>`).join('')
-    const face = noun ? course.art(card)+hero('<strong>'+text.split(' ')[0]+'</strong> '+text.split(' ')[1])+
+    const face = noun ? nounArt(card)+hero('<strong>'+text.split(' ')[0]+'</strong> '+text.split(' ')[1])+
       `<div class="sound">${t(gloss)} ${play()}</div><div class="pair">
       <div><small>${t('deSex')}</small><b>${t(course.genders[card])}</b></div>
-      <div><small>${t('dePlural')}</small><button data-action="plural" lang="de">${course.plurals[card]}${icon}</button></div></div>`
+      <div><small>${t('dePlural')}</small><button data-action="plural" lang="${lang}">${course.plurals[card]}${icon}</button></div></div>`
+      : fr ? course.cardFace(unit,card,hero,play,icon)
       : `<div class="art"></div>${hero(text)}<div class="sound"><strong>${pron && i18n.lang==='ko'?pron:t(lang+'Replay')}</strong>${play()}</div>
       <div class="translation">${t(gloss)}</div><p class="tip">${t(card?'esFollow':lang+'Tip'+unit)}</p>`
-    return tag(unit)+`<div class="deck"><div class="between"><small>${t(noun?'deNoun':'esCard')}</small><strong>${card+1} / 3</strong></div>
+    return tag(unit)+`<div class="deck"><div class="between"><small>${t(noun?'deNoun':fr && unit===1?'frCompare':fr && unit===5?'frLiaison':'esCard')}</small><strong>${card+1} / 3</strong></div>
       ${face}</div><div class="dots">${dots}</div><div class="actions">
-      ${button(card?'prev':'stage',card?noun?'dePrev':'esPrev':'jaChange','light')}
-      ${button('forward',card===2?'jaPractice':noun?'deNext':'esNext')}</div>`
+      ${button(card?'prev':'stage',card?fr?'frPrev':noun?'dePrev':'esPrev':'jaChange','light')}
+      ${button('forward',card===2?'jaPractice':fr?'frNext':noun?'deNext':'esNext')}</div>`
   }
-  function mistakes(unit) {
-    return [3,7,11].filter(step=>state?.weak?.['de:'+unit+':'+step])
+  function practice(group) {
+    const items = fr ? course.practice[group] : [3,7,11].map(step=>[group,step])
+    return items.map(([unit,step])=>({unit,step,frame:lang+':'+unit+':'+step}))
+  }
+  function mistakes(group) {
+    return practice(group).filter(item=>state?.weak?.[item.frame])
   }
   function grid() {
     const count = units.filter((_,i)=>state?.units[i]?.count===12).length
@@ -112,10 +124,10 @@ function createCourseView(course) {
       return `<button data-unit="${i}" class="${style}"><span>${style==='done'?'✓':String(i+1).padStart(2,'0')}</span>
         <div><b>${title(i)}</b><small>${status}</small></div></button>`
     }).join('')
-    const focus = de ? '<div class="focus">'+t('deFocus')+
-      [4,5,6,8,10].map((n,i)=>{
+    const focus = drills.length ? '<div class="focus">'+t('deFocus')+
+      drills.map((n,i)=>{
         const pending = mistakes(n).length
-        const label = t(['deGender','dePlural','deCase','deOrder','deSplit'][i])
+        const label = t(fr?n:['deGender','dePlural','deCase','deOrder','deSplit'][i])
         return `<button data-action="focus${n}" class="chip ${pending?'weak':''}">${label}${pending?' · '+pending:''}</button>`
       }).join('')+'</div>' : ''
     const reviews = units.filter((_,i)=>due(i)).length
@@ -127,16 +139,16 @@ function createCourseView(course) {
   function quiz() {
     let html = tag(q.unit)
     if (q.kind===0) html += hero(q.phrase)+play()
-    if (q.kind===1) html += `<h2>${t(q.numeric?'deNumbers':'esListen')}</h2><button class="audio listen" data-action="play" aria-label="${t(lang+'Replay')}">${icon}
+    if (q.kind===1) html += `<h2>${t(q.time?'frTime':q.numeric?'deNumbers':'esListen')}</h2><button class="audio listen" data-action="play" aria-label="${t(lang+'Replay')}">${icon}
       <svg width="116" height="64" stroke="currentColor" stroke-width="5" stroke-linecap="round">
       ${[13,28,39,14,46,56,29,39,20,10].map((h,i)=>`<path d="M${8+i*11} ${32-h/2}v${h}"/>`).join('')}</svg></button>`
     if (q.kind===2) {
       html += `<p>${t('esResponse')}</p><div class="hero" lang="${lang}" id="es-dialogue"></div>`+play()
     }
     if (q.kind===4) {
-      const prompt = q.phrase.replace(q.word,'<span class="gap">&nbsp;</span>')
-      const cue = q.skill==='deGender'?t('deArticle'):q.skill==='deCase'?t('deObject'):t(q.gloss)
-      html += hero(prompt)+'<p>'+cue+'</p>'
+      const prompt = (q.prompt ?? q.phrase.replace(q.word,'_')).replaceAll('_','<span class="gap">&nbsp;</span>')
+      const cue = q.skill==='frNeg' ? t(q.gloss)+' · ne … pas' : q.cue?t(q.cue):q.skill==='deGender'?t('deArticle'):q.skill==='deCase'?t('deObject'):t(q.gloss)
+      html += hero(prompt)+(q.skill==='frLiaison'?play():'')+'<p>'+cue+'</p>'
       if (q.skill==='deCase' || q.skill==='dePlural') html += '<small>'+q.clue+'</small>'
     }
     if (q.kind===5) {
@@ -144,11 +156,11 @@ function createCourseView(course) {
         '<div class="actions">'+button('clear','deClear','light')+button('verify','check')+'</div>'
     } else if (q.kind===3) {
       const [before,after] = q.phrase.split(q.word)
-      const prefix = de ? q.prefix : q.format==='guided'?q.word.slice(0,Math.ceil(q.word.length/3)):''
+      const prefix = de || fr ? q.prefix : q.format==='guided'?q.word.slice(0,Math.ceil(q.word.length/3)):''
       q.prefix = prefix
       const gap = `<input class="blank" aria-label="${t(lang+'Blank')}" autocomplete="off" autocapitalize="none" maxlength="24" spellcheck="false">`
-      const keys = [...(de?'äöüßÄÖÜ':'áéíóúüñ¿¡')].map(c=>`<button type="button" data-key="${c}">${c}</button>`).join('')
-      const instruction = !de && q.unit===5 && q.index<2 ? 'esArticle' : 'esRecall'
+      const keys = [...(fr?q.keys:de?'äöüßÄÖÜ':'áéíóúüñ¿¡')].map(c=>`<button type="button" data-key="${c}">${c}</button>`).join('')
+      const instruction = lang==='es' && q.unit===5 && q.index<2 ? 'esArticle' : 'esRecall'
       html += '<form>'+hero(before+prefix+gap+after)+'<p>'+t(q.gloss)+'</p><small>'+t(instruction)+'</small><div class="keys">'+keys+
         '</div><div class="actions">'+button('hint','hint','light')+'<button class="primary">'+t('check')+' ↵</button></div></form>'
     } else {
@@ -157,7 +169,7 @@ function createCourseView(course) {
     return html+'<div class="result" role="status"></div>'+(q.kind===1?button('switch','jaSwitch','plain'):'')
   }
   function paintOrder() {
-    root.querySelector('.slotline').innerHTML = '<b>'+q.start+'</b>'+q.parts.map((_,i)=>
+    root.querySelector('.slotline').innerHTML = (q.start?'<b>'+q.start+'</b>':'')+q.parts.map((_,i)=>
       `<button class="slot" data-remove="${i}" aria-label="${q.placed[i]||t('deSlot')}">${q.placed[i]||''}</button>`).join('')+'.'
     root.querySelector('.bank').innerHTML = q.options.map(x=>
       `<button data-part="${x}" ${q.placed.includes(x)?'disabled':''}>${x}</button>`).join('')
@@ -167,7 +179,7 @@ function createCourseView(course) {
     playback.clear()
     const bunny = el('#bunny')
     root.before(bunny)
-    bunny.toggleAttribute('hidden',view==='grid'||(de && view==='card' && state.unit===4))
+    bunny.toggleAttribute('hidden',view==='grid'||((de || fr) && view==='card' && state.unit===4))
     learn.setAttribute('aria-pressed',view!=='grid')
     stats.setAttribute('aria-pressed',view==='grid')
     root.className = page
@@ -234,9 +246,11 @@ function createCourseView(course) {
     statusLine.textContent = ''
     document.body.classList.remove('correct','incorrect')
     if (drill !== null) {
-      const previous = profile.history.find(row=>row.frame?.startsWith('de:'+drill+':') && [3,7,11].includes(Number(row.frame.split(':')[2])))
-      const step = mistakes(drill)[0] ?? (previous ? (Number(previous.frame.split(':')[2])+4)%12 : 3)
-      q = exercise(drill,step,profile)
+      const items = practice(drill)
+      const previous = profile.history.find(row=>items.some(x=>x.frame===row.frame))
+      const next = items.findIndex(x=>x.frame===previous?.frame)+1
+      const item = mistakes(drill)[0] || items[next%items.length]
+      q = exercise(item.unit,item.step,profile)
       q.mode = 'review'
       first = finished = null
       hint = false
@@ -265,7 +279,7 @@ function createCourseView(course) {
     const result = root.querySelector('.result')
     const input = root.querySelector('input')
     if (finished) {
-      if (q.kind===4) root.querySelector('.gap').textContent=q.answer
+      if (q.kind===4) root.querySelectorAll('.gap').forEach((slot,i)=>slot.textContent=q.answer.split(' … ')[i])
       if (q.kind===5) {
         q.placed = [...q.parts]
         paintOrder()
@@ -277,7 +291,7 @@ function createCourseView(course) {
         if (q.options[+b.dataset.answer]===q.answer) b.classList.add('good')
       })
       result.innerHTML = '<span></span>'+button('next',drill!==null?'deDrill':state.complete?'jaProgress':'jaContinue')
-      const explanation = q.kind===2 ? q.answer + '　' + t(q.reason) + (!de && q.index===0?' · '+t('esWhy'+q.unit):'')
+      const explanation = q.kind===2 ? q.answer + '　' + t(q.reason) + (lang==='es' && q.index===0?' · '+t('esWhy'+q.unit):'')
         : q.phrase+'　'+t(q.gloss)+(q.kind>=4?' · '+(q.skill==='deVerb'?q.clue:t(q.reason)):'')
       result.firstChild.textContent = (finished==='hit'?t('correct')+' ':'')+explanation
       result.lastChild.focus({preventScroll:true})
@@ -295,7 +309,9 @@ function createCourseView(course) {
     }
     first ||= value
     const match = compare(value,q.answer)
-    q.message = match==='accent'?'esAccent':match.startsWith('de')?match:q.kind===5?'deV2':'jaRetry'
+    q.message = match==='accent' ? 'esAccent'
+      : match.startsWith('de') || match.startsWith('fr') ? match
+      : q.kind===5 ? (fr?'frOrderHint':'deV2') : 'jaRetry'
     if (!reveal && match!=='hit') {
       document.body.classList.add('incorrect')
       return feedbackView()
@@ -303,11 +319,11 @@ function createCourseView(course) {
     const correct = compare(first,q.answer)==='hit'
     const {skill,level,format,frame,reason,mode} = q
     const result = {skill,level,format,frame,reason,mode,correct,solved:!reveal,hintUsed:hint,time:Date.now(),
-      sentence:q.kind===2?q.line:[3,4].includes(q.kind)?q.phrase.replace(q.word,'___'):q.phrase,
+      sentence:q.kind===2?q.line:q.prompt?q.prompt.replaceAll('_','___'):[3,4].includes(q.kind)?q.phrase.replace(q.word,'___'):q.phrase,
       input:q.kind===0?t(first):first,answer:q.kind===0?t(q.answer):q.answer}
     if (await save(s=>{
       if (drill === null) advance(s,correct&&!hint,today())
-      if (de) {
+      if (de || (fr && course.focus.includes(skill))) {
         const weak = s.weak ||= {}
         if (!correct || hint) weak[frame] = skill
         else delete weak[frame]
@@ -347,9 +363,10 @@ function createCourseView(course) {
     if (busy || !b || b.disabled) return
     const d = b.dataset
     if (d.action?.startsWith('focus')) {
-      drill = Number(d.action.slice(5))
+      drill = fr ? d.action.slice(5) : Number(d.action.slice(5))
       return resume()
     }
+    if ('sound' in d) return playback.listen(course.sounds[state.card][+d.sound][0])
     if (d.action==='plural') return playback.listen(course.plurals[state.card])
     if (d.action==='verify') {
       if (q.placed.length!==q.parts.length) return say(root.querySelector('.result'),'dePick')
@@ -393,7 +410,10 @@ function createCourseView(course) {
       await open((state.unit+1)%units.length)
     } else if (d.action==='reveal') await check('',true)
     else if (d.action==='switch') {
-      q = exercise(q.unit,state.step-1,profile)
+      if (fr && q.skill==='frSound') {
+        const [,ipa] = course.sounds[q.index].find(([word])=>word===q.answer)
+        q = {...q,kind:4,prompt:'/'+ipa+'/',cue:'frReadSound'}
+      } else q = exercise(q.unit,q.index*4,profile)
       first = null
       document.body.classList.remove('incorrect')
       draw('question')
@@ -437,7 +457,8 @@ function createCourseView(course) {
     })
     root.onsubmit = e=>{
       e.preventDefault()
-      const value = root.querySelector('input').value.trim()
+      let value = root.querySelector('input').value.trim()
+      if (fr) value = value.replace(/[.!?]+$/,'').trim()
       const whole = q.prefix && normalize(value).startsWith(normalize(q.prefix)) &&
         compare(value,q.word)!=='miss'
       check(value && !whole ? q.prefix+value : value)

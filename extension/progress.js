@@ -27,7 +27,7 @@
       label.textContent = t(skill) + ' ' + learning.levels[area.level] + ' (' + area.correct + '/' + area.total + ')'
       el('#levels').append(label)
     }
-    reset.hidden = !data.total && !data.kana && !data.es && !data.de
+    reset.hidden = !data.total && !data.kana && !data.es && !data.de && !data.fr
     const list = el('#attempts')
     list.replaceChildren()
     let count = 0
@@ -67,7 +67,7 @@
     if (!confirm(t(i18n.study + 'Reset'))) return
     try {
       await learning.reset()
-      if (['ja', 'es', 'de'].includes(i18n.study)) return location.reload()
+      if (['ja', 'es', 'de', 'fr'].includes(i18n.study)) return location.reload()
       display(learning.empty())
     } catch { summary.textContent = t('resetError') }
   }

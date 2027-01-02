@@ -2,9 +2,9 @@ const playback = (() => {
   const synth = window.speechSynthesis
   const button = document.createElement('button')
   button.className = 'replay'
-  button.title = t(['ko', 'ja', 'es', 'de'].includes(i18n.study) ? i18n.study + 'Replay' : 'replay')
+  button.title = t(['ko', 'ja', 'es', 'de', 'fr'].includes(i18n.study) ? i18n.study + 'Replay' : 'replay')
   document.addEventListener('localechange', () => {
-    button.title = t(['ko', 'ja', 'es', 'de'].includes(i18n.study) ? i18n.study + 'Replay' : 'replay')
+    button.title = t(['ko', 'ja', 'es', 'de', 'fr'].includes(i18n.study) ? i18n.study + 'Replay' : 'replay')
     button.setAttribute('aria-label', button.title)
   })
   button.setAttribute('aria-label', button.title)
@@ -36,14 +36,15 @@ const playback = (() => {
       synth.addEventListener('voiceschanged', play, { once: true })
       waiting = setTimeout(() => {
         synth.removeEventListener('voiceschanged', play)
-        say(notice, ['ko', 'ja', 'es', 'de'].includes(i18n.study) ? i18n.study + 'Voice' : 'voiceError')
+        say(notice, ['ko', 'ja', 'es', 'de', 'fr'].includes(i18n.study) ? i18n.study + 'Voice' : 'voiceError')
       }, 1500)
       return
     }
     const utterance = new SpeechSynthesisUtterance(text)
     // macOS lists novelty voices such as Albert before standard English voices.
     const american = voices.filter(v => v.lang === 'en-US')
-    utterance.voice = american.find(v => /^Samantha\b/i.test(v.name))
+    const frenchVoice = voices.find(v=>v.lang==='fr-FR' && /^(Thomas|Marie|Audrey)$/.test(v.name)) || voices.find(v=>v.lang==='fr-FR')
+    utterance.voice = frenchVoice || american.find(v => /^Samantha\b/i.test(v.name))
       || american.find(v => v.default)
       || american.find(v => /^(Alex|Ava|Allison|Tom|Zoe)\b/i.test(v.name))
       || american[0] || voices[0]
