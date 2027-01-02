@@ -1,5 +1,7 @@
 """Build with Python 3 and Pillow. Run from any directory."""
 import json
+import re
+import sys
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 from PIL import Image, ImageDraw
@@ -9,35 +11,60 @@ root = out.parent / "extension"
 manifest = json.loads((root / "manifest.json").read_text())
 (root / "icons").mkdir(exist_ok=True)
 
-# A white speech bubble with rabbit ears and a purple smile.
-purple = "#6044c8"
-icon = Image.new("RGBA", (512, 512))
+# Match the preview's 100-unit rabbit, supersampled for small toolbar icons.
+colors = dict(re.findall(r'--([a-z-]+):\s*(#[\da-fA-F]+);', (root / "colors.css").read_text()))
+purple, white = colors["primary"], colors["surface"]
+icon = Image.new("RGBA", (1000, 1000))
 pen = ImageDraw.Draw(icon)
-pen.rounded_rectangle((0, 0, 511, 511), 132, fill=purple)
-for x, tilt in [(126, -18), (280, 18)]:
-    ear = Image.new("RGBA", (106, 224))
-    ImageDraw.Draw(ear).rounded_rectangle((0, 0, 105, 223), 53, fill="white")
-    icon.alpha_composite(ear.rotate(tilt, expand=True), (x-31, 39))
-pen.rounded_rectangle((83, 185, 429, 413), 112, fill="white")
-pen.polygon([(133, 344), (119, 450), (241, 390)], fill="white")
-for x in (187, 325):
-    pen.ellipse((x-18, 263, x+18, 309), fill=purple)
-pen.arc((215, 277, 297, 350), 15, 165, fill=purple, width=17)
+pen.rounded_rectangle((0, 0, 999, 999), 260, fill=purple)
+
+
+def curve(a, control, b):
+    points = []
+    for i in range(101):
+        t = i / 100
+        points.append(tuple(round((1-t)**2*x + 2*t*(1-t)*y + t*t*z)
+                            for x, y, z in zip(a, control, b)))
+    return points
+
+
+def stroke(points, width, color):
+    pen.line(points, fill=color, width=width, joint="curve")
+    for point in (points[0], points[-1]):
+        pen.circle(point, width // 2, fill=color)
+
+
+pen.polygon([
+    (250, 400), *curve((310, 180), (350, 60), (440, 110)),
+    *curve((440, 110), (510, 140), (480, 240)), (460, 320), (540, 320),
+    *curve((520, 240), (490, 140), (560, 110)),
+    *curve((560, 110), (650, 60), (690, 180)),
+    *curve((750, 400), (970, 770), (630, 830)), (420, 830), (220, 910),
+    *curve((230, 780), (80, 650), (250, 400))
+], fill=white)
+for side in (-1, 1):
+    stroke([(500 + side*110, 200), (500 + side*150, 330)], 60, colors["accent"])
+    x = 500 + side*150
+    pen.ellipse((x-40, 490, x+40, 590), fill=purple)
+stroke(curve((440, 610), (500, 690), (560, 610)), 35, purple)
+
 for size, name in manifest["icons"].items():
     size = int(size)
     art = 96 if size == 128 else size
     img = Image.new("RGBA", (size, size))
     img.alpha_composite(icon.resize((art, art), Image.Resampling.LANCZOS), ((size-art)//2,)*2)
     img.save(root / name)
-tile = Image.new("RGB", (440, 280), "#f4efff")
+tile = Image.new("RGB", (440, 280), colors["choice-hover"])
 draw = ImageDraw.Draw(tile)
 for x in (-45, 485):
     for radius in range(85, 186, 25):
-        draw.ellipse((x-radius,140-radius,x+radius,140+radius),outline="#dcd0ff",width=3)
+        draw.ellipse((x-radius,140-radius,x+radius,140+radius),outline=colors["primary-soft"],width=3)
 badge = icon.resize((160,160), Image.Resampling.LANCZOS)
 tile.paste(badge,(140,60),badge)
 tile.save(out / "promo.png")
-files = ["manifest.json", "index.html", "speak.html", "style.css", "quiz.js",
+if "--assets-only" in sys.argv:
+    sys.exit(0)
+files = ["manifest.json", "index.html", "speak.html", "colors.css", "style.css", "quiz.js",
          "speak.js", "playback.js", *manifest["icons"].values()]
 package = out / ("Tabbit-" + manifest["version"] + ".zip")
 with ZipFile(package, "w", ZIP_DEFLATED) as archive:

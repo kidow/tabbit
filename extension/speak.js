@@ -49,6 +49,7 @@ function drawInput() {
   const data = new Uint8Array(analyser.fftSize)
   const bars = Array(27).fill(0)
   const pen = canvas.getContext('2d')
+  const waveform = getComputedStyle(canvas).getPropertyValue('--waveform').trim()
   canvas.hidden = false
   let last = 0
   function draw(time) {
@@ -60,7 +61,7 @@ function drawInput() {
     bars.shift()
     bars.push(Math.min(80, peak * 2))
     pen.clearRect(0, 0, 400, 88)
-    pen.fillStyle = '#8266db'
+    pen.fillStyle = waveform
     bars.forEach((value, i) => pen.fillRect(14 + i * 14, 41 - value / 2, 8, 6 + value))
   }
   frame = requestAnimationFrame(draw)
