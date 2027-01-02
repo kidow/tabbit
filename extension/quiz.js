@@ -284,8 +284,20 @@ function renderQuestion(question) {
     el('#check').firstChild.nodeValue = '다시 확인 '
   }
   skip.hidden = false
-  entry.focus({ preventScroll: true })
+  focusPending = true
+  requestAnimationFrame(focusQuestion)
 }
+
+let focusPending = false
+function focusQuestion() {
+  if (!focusPending || document.hidden || solve.hidden || entry.readOnly || el('dialog[open]')) return
+  entry.focus({ preventScroll: true })
+  if (document.hasFocus() && document.activeElement === entry) focusPending = false
+}
+
+window.addEventListener('focus', focusQuestion)
+document.addEventListener('visibilitychange', focusQuestion)
+document.addEventListener('close', focusQuestion, true)
 
 next.onclick = skip.onclick = () => showQuestion()
 document.addEventListener('keydown', event => {
