@@ -3,7 +3,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from package_zip import package_extension
 from PIL import Image, ImageDraw
 
 out = Path(__file__).resolve().parent
@@ -64,12 +64,5 @@ tile.paste(badge,(140,60),badge)
 tile.save(out / "promo.png")
 if "--assets-only" in sys.argv:
     sys.exit(0)
-files = ["manifest.json", "index.html", "speak.html", "colors.css", "style.css", "quiz.js",
-         "speak.js", "playback.js", *manifest["icons"].values()]
-package = out / ("Tabbit-" + manifest["version"] + ".zip")
-with ZipFile(package, "w", ZIP_DEFLATED) as archive:
-    for name in files:
-        archive.write(root / name, name)
-with ZipFile(package) as archive:
-    assert archive.testzip() is None and set(archive.namelist()) == set(files)
+package = package_extension(root, out)
 print(package, package.stat().st_size)

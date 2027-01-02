@@ -1,3 +1,6 @@
 .DS_Store
 __pycache__/
 /release/Tabbit-*.zip
+client_secret*.json
+credentials.json
+token.json
