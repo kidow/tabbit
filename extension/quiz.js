@@ -132,41 +132,8 @@ function notice(message, action) {
   enable.onclick = () => showQuestion(action === 'download')
 }
 
-// One shared slot. A reader waits for an active writer, even across tabs.
-const slot = 'tabbit.next.v1'
-
-function prefetchQuestion() {
-  if (!globalThis.LanguageModel?.availability) return
-  navigator.locks.request(slot, { ifAvailable: true }, async lock => {
-    if (!lock || localStorage.getItem(slot)) return
-    if (await LanguageModel.availability(config) !== 'available') return
-    const question = await timed(25000, '문제 생성 시간이 25초를 넘겼어요.', async signal => {
-      const model = await LanguageModel.create({ ...config, signal })
-      try {
-        return await generate(model, signal)
-      } finally {
-        model.destroy()
-      }
-    })
-    localStorage.setItem(slot, JSON.stringify(question))
-  }).catch(() => {
-    // Leave feedback visible. The next foreground request handles errors and retries.
-  })
-}
-
-function takeQuestion() {
-  return navigator.locks.request(slot, () => {
-    const raw = localStorage.getItem(slot)
-    if (!raw) return
-    localStorage.removeItem(slot)
-    let q
-    try { q = JSON.parse(raw) } catch { return }
-    if (Array.isArray(q) && q.length === 6 && [0, 1, 3, 4, 5].every(i => typeof q[i] === 'string') &&
-        q[1].split('___').length === 2 && q[1] !== localStorage.getItem('tabbit.previous') &&
-        Array.isArray(q[2]) && q[2].length === 3 && new Set(q[2]).size === 3 &&
-        q[2].every(word => typeof word === 'string') && q[2].includes(q[3])) return q
-  })
-}
+// Discard any unused question left by older versions.
+localStorage.removeItem('tabbit.next.v1')
 
 async function showQuestion(download = false) {
   playback.clear()
@@ -175,13 +142,11 @@ async function showQuestion(download = false) {
   document.body.classList.remove('correct', 'incorrect')
   el('#meaning').textContent = ''
   statusLine.textContent = download ? 'Gemini Nano 다운로드 중…' : 'Gemini Nano로 문제를 만드는 중…'
-  // Avoid flashing the skeleton when a prefetched question is ready.
-  const loadingTimer = download ? null : setTimeout(showLoadingTip, 120)
+  if (!download) showLoadingTip()
   let question
   try {
-    question = (!download && await takeQuestion()) || await requestQuestion(download, loadingTimer)
+    question = await requestQuestion(download)
   } finally {
-    clearTimeout(loadingTimer)
     document.body.classList.remove('loading')
   }
   if (question) {
@@ -191,7 +156,7 @@ async function showQuestion(download = false) {
   renderQuestion(question || savedQuestion())
 }
 
-async function requestQuestion(download, loadingTimer) {
+async function requestQuestion(download) {
   let model
   let phase = 'check'
   try {
@@ -207,7 +172,6 @@ async function requestQuestion(download, loadingTimer) {
     } else {
       if (state === 'downloading' || download) {
         phase = 'download'
-        clearTimeout(loadingTimer)
         document.body.classList.remove('loading')
         statusLine.textContent = 'Gemini Nano 다운로드 중…'
         model = await timed(300000, 'Gemini Nano 다운로드가 5분을 넘겼어요.',
@@ -295,7 +259,6 @@ function renderQuestion(question) {
     entry.readOnly = true
     el('strong').textContent = correct ? '정답이에요!' : '정답은 ‘' + answer + '’입니다.'
     el('#reason').textContent = reason
-    prefetchQuestion()
     playback.read(start + answer + end)
     next.focus({ preventScroll: true })
   }
